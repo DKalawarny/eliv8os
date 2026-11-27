@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { captureSource } from '../../lib/wayout/source'
+import { videoTracking } from '../../lib/siteEvents'
 import { captureInvite } from '../../lib/wayout/invites'
 import { Helmet } from 'react-helmet-async'
 import { WAYOUT_NAME, WAYOUT_NAME_TITLE, WAYOUT_TAGLINE, WAYOUT_BASE, WAYOUT_SITE_URL, canonicalUrl } from '../../lib/wayout/brand'
@@ -114,7 +115,7 @@ function HeroVideo() {
         <div className="wayout__vidmodal" role="dialog" aria-modal="true" aria-label={`${WAYOUT_NAME} video`} onClick={() => setOpen(false)}>
           <button type="button" ref={closeRef} className="wayout__vidclose" onClick={() => setOpen(false)} aria-label="Close the video">×</button>
           {/* autoPlay is fine here: it only ever starts from their own press. */}
-          <video src="/video/unstuck-map-plan.mp4" controls autoPlay playsInline onClick={e => e.stopPropagation()} />
+          <video src="/video/unstuck-map-plan.mp4" controls autoPlay playsInline onClick={e => e.stopPropagation()} {...videoTracking('unstuck-plan')} />
         </div>
       )}
     </>

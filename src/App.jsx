@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { WAYOUT_BASE, WAYOUT_SITE_URL, onOwnDomain } from './lib/wayout/brand'
+import { trackPageView } from './lib/siteEvents'
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth, AuthProvider } from './hooks/useAuth'
 
@@ -328,9 +329,17 @@ function WayoutDomainGuard() {
   return null
 }
 
+// Counts visits to the public pages only (see lib/siteEvents.js isPublicPath).
+function PageViewCounter() {
+  const { pathname } = useLocation()
+  useEffect(() => { trackPageView(pathname) }, [pathname])
+  return null
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <PageViewCounter />
       <ScrollToTopOnNavigate />
       <RecoveryRescue />
       <WayoutDomainGuard />
