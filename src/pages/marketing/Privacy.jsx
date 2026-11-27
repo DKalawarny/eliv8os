@@ -98,7 +98,9 @@ export default function Privacy() {
             <li><strong>Anthropic</strong>: AI processing (Claude)</li>
             <li><strong>Stripe</strong>: billing</li>
             <li><strong>QuickBooks (optional)</strong>: financial sync, only if you connect it</li>
-            <li><strong>Email providers</strong>: to deliver transactional email</li>
+            <li><strong>Cloudflare</strong>: serves the website and app pages</li>
+            <li><strong>Resend</strong>: delivers our emails</li>
+            <li><strong>Google Drive or OneDrive (optional)</strong>: only the files you choose to import</li>
             <li><strong>ElevenLabs (optional)</strong>: text-to-speech, only when you press Listen on a reply</li>
             <li><strong>Google or Apple (optional)</strong>: speech-to-text, only while you are dictating, via your browser&rsquo;s built-in microphone feature</li>
           </ul>
@@ -132,7 +134,7 @@ export default function Privacy() {
 
         <Sec title="6. Data location">
           <p>
-            Your data is stored in Supabase data centres in North America.
+            Your data is stored in Supabase's data centre in Oregon, United States.
             QuickBooks data is processed via Intuit's regional infrastructure.
             Anthropic processes AI requests in the United States. By using
             Eliv8 OS you consent to this cross-border processing.

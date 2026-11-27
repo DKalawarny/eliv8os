@@ -76,8 +76,10 @@ export default function Security() {
           <p>
             Database storage is encrypted at rest by Supabase (AES-256). File uploads
             (documents you store in the library) are encrypted at rest by Supabase
-            Storage. Authentication tokens never touch our database. They live in
-            Supabase Auth.
+            Storage. If you connect QuickBooks, the connection keys and your
+            QuickBooks company ID are encrypted again by us (AES-256-GCM) with a
+            key held separately from the database, so a copy of the database
+            alone does not open your books.
           </p>
         </Section>
 
@@ -97,10 +99,13 @@ export default function Security() {
         <Section title="Who we share data with (the full list)">
           <p>To run Eliv8 OS, we send minimum-necessary data to:</p>
           <ul className="mt-3 space-y-2">
-            <li><strong>Supabase</strong>: database, authentication, file storage. Your data lives here.</li>
+            <li><strong>Supabase</strong>: database, authentication, file storage. Your data lives here, in one region: Oregon, United States.</li>
+            <li><strong>Cloudflare</strong>: serves the website and app pages. Your business data does not live there.</li>
             <li><strong>Anthropic</strong>: runs Claude (the AI behind Solomon). We send the prompts and context the AI needs to answer your questions. Anthropic does not use it to train its models.</li>
             <li><strong>Stripe</strong>: billing. We send your email and subscription info. We do NOT see or store your credit card.</li>
+            <li><strong>Resend</strong>: sends our emails (sign-in links, invites). We send your email address and the message.</li>
             <li><strong>QuickBooks (optional)</strong>: read-only financial sync. Only if you connect it. We never write to your books.</li>
+            <li><strong>Google Drive or OneDrive (optional)</strong>: only when you choose a file to import. We read the files you pick, nothing else in your drive.</li>
             <li><strong>ElevenLabs (optional)</strong>: turns Solomon&rsquo;s written answer into speech, and only when you press Listen. We send that one answer. Nothing is sent if you never use it.</li>
             <li><strong>Your browser&rsquo;s speech recognition (optional)</strong>: if you dictate instead of typing. On Chrome this means the audio goes to Google to be turned into text; on Safari it is handled by Apple. Only while the microphone button is on.</li>
           </ul>
@@ -125,7 +130,7 @@ export default function Security() {
             <li>Multi-factor authentication (planned: 2026)</li>
             <li>SOC 2 Type II audit (planned once we cross 100 customers)</li>
             <li>Single sign-on for agency / multi-team accounts (planned)</li>
-            <li>Data residency options (Canada-only / US-only), currently North-America-wide via Supabase</li>
+            <li>Canadian data residency. Today all data is stored in the United States (Oregon)</li>
           </ul>
         </Section>
 
