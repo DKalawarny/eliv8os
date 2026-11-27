@@ -124,9 +124,23 @@ export function alreadyDone(doneDates: string[]): string | null {
  * A check-in about a MOVE, for someone not on the path. Escalates toward
  * offering to stop, never toward asking harder.
  */
-export function composeMove(title: string, gate: string, count: number, record: string | null): Omit<Parts, 'link'> {
+export function composeMove(title: string, gate: string, count: number, record: string | null): Omit<Parts, 'link'> & { link?: string } {
   const t = plain(title)
   const card = { label: 'You are on', title: t, sub: gate ? `It is done when: ${plain(gate, true)}` : undefined }
+  /**
+   * ⭐ THE FIRST ONE, THE DAY AFTER THE PLAN (Daniel, 26 Nov 2026: "we need it
+   * ways sooner"). Someone is most ready the day they make the plan; a week
+   * later they have forgotten it exists. It points at the PATH, which builds
+   * itself on open, because the path is where the small first step lives.
+   */
+  if (count === 0) {
+    return {
+      subject: 'Your first step is ready', eyebrow: 'Your plan', heading: 'Start with one small step',
+      intro: 'You made your plan. The way through it is one small step at a time.', card,
+      body: 'Your path breaks this move into small steps. Open it, do the first one, and tap it when it is done.',
+      cta: 'Start step one', link: `${SITE}/path`,
+    }
+  }
   if (count >= 4) {
     return {
       subject: 'Should these check-ins stop?', eyebrow: 'A check-in', heading: 'Should these check-ins stop?',
@@ -175,6 +189,16 @@ export function composePath(p: { due: Step | null; next: Step | null; done: numb
     }
   }
   const s = p.next!
+  // ⭐ The first one, the day after the plan: same step, a start line.
+  if (count === 0) {
+    return {
+      subject: `Your first step: ${plain(s.title)}`, eyebrow: 'Your plan', heading: 'Start with one small step',
+      intro: record ?? 'You made your plan. The way through it is one small step at a time.',
+      card: { label: 'Next step', title: plain(s.title), sub: s.why ? plain(s.why, true) : undefined, pill: mins(s) },
+      body: 'Tap it on your path when it is done.',
+      cta: 'Open this step', step: s,
+    }
+  }
   if (count >= 2) {
     return {
       subject: `Still waiting: ${plain(s.title)}`, eyebrow: 'Your check-in', heading: 'Your next step is still here',

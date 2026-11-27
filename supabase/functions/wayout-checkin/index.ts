@@ -139,7 +139,7 @@ Deno.serve(async (req: Request) => {
         const { step, ...rest } = composePath(onPath, row.checkin_count)
         parts = { ...rest, link: `${SITE}/path${step?.id ? `?step=${encodeURIComponent(step.id)}` : ''}` }
       } else {
-        parts = { ...composeMove(move.title, move.gate ?? '', row.checkin_count, record), link: `${SITE}/plan` }
+        parts = { link: `${SITE}/plan`, ...composeMove(move.title, move.gate ?? '', row.checkin_count, record) }
       }
       const subject = parts.subject
       const stopLink = `${Deno.env.get('SUPABASE_URL')}/functions/v1/wayout-checkin?stop=${row.session_id}`
