@@ -109,6 +109,7 @@ export function UnstuckPrivacy() {
             <li><b>If you invite people:</b> the links you make, any nickname you give a link (only you see it), and how many times each link was opened. We never ask for or keep your friends' email addresses or phone numbers.</li>
             <li><b>If someone invited you:</b> which link brought you here, and your answer to whether they may see that you joined.</li>
             <li><b>How you found us:</b> on your first visit, the website, search or ad that brought you here (for example "google" or a campaign name), never who you are. It tells us which places actually help people, and it is never shared with advertisers.</li>
+            <li><b>Visits to our public pages:</b> which page was opened, whether the video was played and how far, the site that sent you (for example "google.com"), and whether it was a phone. No cookie, no name, nothing that could pick you out. It tells us which pages are worth improving.</li>
           </ul>
         </Section>
 
