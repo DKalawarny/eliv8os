@@ -20,6 +20,7 @@
 import { corsHeaders, json, preflight } from '../_shared/cors.ts'
 import { authedUser, serviceClient } from '../_shared/supabase.ts'
 import { revokeToken } from '../_shared/qbo.ts'
+import { decryptSecret } from '../_shared/tokenCrypto.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return preflight()
@@ -57,7 +58,7 @@ Deno.serve(async (req) => {
     let revoked = false
     if (secret?.refresh_token) {
       try {
-        await revokeToken(secret.refresh_token)
+        await revokeToken(await decryptSecret(secret.refresh_token))
         revoked = true
       } catch (err) {
         console.error('[qbo-disconnect] revoke failed', err)

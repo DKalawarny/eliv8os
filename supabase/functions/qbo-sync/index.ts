@@ -32,6 +32,7 @@ import {
   normaliseReport,
   refreshAccessToken,
 } from '../_shared/qbo.ts'
+import { decryptSecret, encryptSecret } from '../_shared/tokenCrypto.ts'
 
 interface SyncRequestBody {
   period_start?: string
@@ -82,18 +83,19 @@ Deno.serve(async (req) => {
     if (!secret) throw new Error('Missing tokens for integration — reconnect QuickBooks')
 
     // --- 2. Refresh access token if expired (or within 60s of expiring) -
-    let accessToken = secret.access_token
+    let accessToken = await decryptSecret(secret.access_token)
+    const realmId = await decryptSecret(integration.realm_id!)
     const expiresAt = new Date(secret.expires_at).getTime()
     const now = Date.now()
     if (now >= expiresAt - 60 * 1000) {
       try {
-        const refreshed = await refreshAccessToken(secret.refresh_token)
+        const refreshed = await refreshAccessToken(await decryptSecret(secret.refresh_token))
         accessToken = refreshed.access_token
         await admin
           .from('integration_secrets')
           .update({
-            access_token:  refreshed.access_token,
-            refresh_token: refreshed.refresh_token,  // rotated — save the new one
+            access_token:  await encryptSecret(refreshed.access_token),
+            refresh_token: await encryptSecret(refreshed.refresh_token),  // rotated — save the new one
             expires_at:    new Date(Date.now() + (refreshed.expires_in * 1000)).toISOString(),
             updated_at:    new Date().toISOString(),
           })
@@ -112,11 +114,11 @@ Deno.serve(async (req) => {
     // --- 3. Fetch reports (P&L + BS) ------------------------------------
     // Fetch in parallel; partial failures handled per-report below.
     const [plRes, bsRes] = await Promise.allSettled([
-      fetchReport(integration.realm_id!, accessToken, 'ProfitAndLoss', {
+      fetchReport(realmId, accessToken, 'ProfitAndLoss', {
         start_date: period_start,
         end_date:   period_end,
       }),
-      fetchReport(integration.realm_id!, accessToken, 'BalanceSheet', {
+      fetchReport(realmId, accessToken, 'BalanceSheet', {
         start_date: period_start,
         end_date:   period_end,
       }),
