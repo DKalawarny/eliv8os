@@ -119,6 +119,7 @@ export function Answer({ field, item, value, set, region, onPick, onEnter, compa
     return (
       <div className="wayout__q2mic">
         <input className="wayout__q2field" value={value ?? ''} placeholder={field.placeholder ?? ''} autoFocus={focus}
+          inputMode={field.inputMode}
           onChange={e => set(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') onEnter() }} />
         {mic}
       </div>

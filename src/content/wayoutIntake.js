@@ -272,6 +272,8 @@ export const WAYOUT_SCREENS = [
         kind: 'shorttext',
         label: 'How old are you?',
         placeholder: '',
+        // A phone opens the number pad (26 Nov walkthrough: it opened letters).
+        inputMode: 'numeric',
         required: true,
         emptyMessage: 'Roughly is fine.',
       },

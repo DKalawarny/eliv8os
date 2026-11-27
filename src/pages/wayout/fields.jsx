@@ -375,6 +375,7 @@ export function ShortText({ field, value, onChange }) {
       className="wayout__input"
       value={value ?? ''}
       placeholder={field.placeholder ?? ''}
+      inputMode={field.inputMode}
       onChange={e => onChange(e.target.value)}
     />
   )
