@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { step as countStep } from '../../lib/wayout/steps'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import WayoutShell from './WayoutShell'
@@ -32,6 +33,7 @@ import { readableDeep } from '../../lib/wayout/mapContract'
  */
 export default function Path() {
   const navigate = useNavigate()
+  useEffect(() => { countStep('path_open') }, [])
   const [params] = useSearchParams()
   const [session, setSession] = useState(null)
   const [path, setPath] = useState(null)

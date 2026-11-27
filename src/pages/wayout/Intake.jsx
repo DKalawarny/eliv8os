@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { step as countStep } from '../../lib/wayout/steps'
 import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import WayoutShell from './WayoutShell'
@@ -213,6 +214,8 @@ export default function Intake({ preview = false, previewReflections = null, pra
   const rawSub = pos.step === step ? pos.sub : 0
   const sub = rawSub === 'end' ? items.length - 1 : Math.max(0, Math.min(rawSub, items.length - 1))
   const advanceRef = useRef(null)
+  // ⭐ How far people get (steps.js): part × 100 + card, so 305 = part 3, card 6.
+  useEffect(() => { if (!preview) countStep('intake_card', step * 100 + sub) }, [step, sub, preview])
 
   // 🔴 EVERY ADVANCE LANDED WHEREVER THE LAST ONE ENDED. These screens are long
   // enough to scroll, and React keeps the scroll position across a state
@@ -346,6 +349,7 @@ export default function Intake({ preview = false, previewReflections = null, pra
       if (step > WAYOUT_TOTAL_SCREENS) {
         saveDraft(answers, step)
         markHandoff()
+        countStep('intake_wall')
         navigate(`${WAYOUT_BASE}/enter?next=${encodeURIComponent(`${WAYOUT_BASE}/plan`)}`)
         return
       }

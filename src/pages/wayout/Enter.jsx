@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { step as countStep } from '../../lib/wayout/steps'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import WayoutShell from './WayoutShell'
 import RouteMap from './RouteMap'
@@ -73,6 +74,7 @@ export default function Enter() {
   const [params] = useSearchParams()
   // Where they were headed before they were asked to sign in.
   const next = params.get('next') || WAYOUT_INTAKE
+  useEffect(() => { countStep('enter_open') }, [])
 
   // 🔴 DEFAULTS TO CREATING AN ACCOUNT, not signing in. The door used to open on
   // "Welcome back — your answers and your plan are where you left them" for
@@ -145,6 +147,7 @@ export default function Enter() {
       // stranger which emails are registered is a leak.
       if (e && !/signups not allowed|user not found/i.test(e.message)) throw e
       setLinkSent(true)
+      countStep('enter_sent')
     } catch (err) {
       setError(err.message || 'That did not go through.')
     } finally {
@@ -195,12 +198,14 @@ export default function Enter() {
         parkPendingAcceptance()
         const { data, error: e1 } = await supabase.auth.signUp({ email, password })
         if (e1) throw e1
+        countStep('enter_sent')
         if (data.session) navigate(next, { replace: true })
         else setSent(true)                  // confirmation email path
       } else {
         setRemember(remember)   // before sign-in, so the session is written to the right place
         const { error: e2 } = await supabase.auth.signInWithPassword({ email, password })
         if (e2) throw e2
+        countStep('enter_sent')
         /**
          * 🔴🔴 A DRAFT BELONGS TO A SIGN-UP, NEVER TO A SIGN-IN. Daniel, logging
          * in on a fresh account: "I log in fresh, now this shows up — not my

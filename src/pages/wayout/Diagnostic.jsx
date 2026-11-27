@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { step as countStep } from '../../lib/wayout/steps'
 import { Link } from 'react-router-dom'
 import WayoutShell from './WayoutShell'
 import { supabase } from '../../lib/supabase'
@@ -71,6 +72,8 @@ export default function Diagnostic() {
   const [step, setStep]       = useState(0)
   const [answers, setAnswers] = useState({})
   const [done, setDone]       = useState(false)
+  // ⭐ How far people get (steps.js): which of the six they reached, and the result.
+  useEffect(() => { countStep(done ? 'check_result' : 'check_q', done ? null : step) }, [step, done])
   // The one place to write on the free side.
   // ⚠️ Not one of the six — see DIAGNOSTIC_REGION. It rides on the note screen.
 
@@ -494,6 +497,7 @@ function Result({ answers, note }) {
             different product starting, it is the same set going on. */}
         <Link
           to={`${WAYOUT_INTAKE}?start=1`}
+          onClick={() => countStep('check_continue')}
           className="wayout__btn wayout__rise wayout__r3"
           style={{ textDecoration: 'none', textAlign: 'center', boxSizing: 'border-box' }}
         >

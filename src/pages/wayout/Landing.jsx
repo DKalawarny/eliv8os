@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { step as countStep } from '../../lib/wayout/steps'
 import { Link } from 'react-router-dom'
 import { captureSource } from '../../lib/wayout/source'
 import { captureInvite } from '../../lib/wayout/invites'
@@ -141,7 +142,7 @@ const HOME_LD = {
 
 export default function Landing() {
   // ⭐ The landing is where most first visits arrive — record where from.
-  useEffect(() => { captureSource(); captureInvite() }, [])
+  useEffect(() => { captureSource(); captureInvite(); countStep('home') }, [])
   return (
     <div className="wayout wayout--hero">
       <Helmet>

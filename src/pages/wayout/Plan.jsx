@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
+import { step as countStep } from '../../lib/wayout/steps'
 import { hasEliv8Business } from '../../lib/handoffs'
 import { InviteIntro, InviteCodeBox } from './InviteIntro'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -44,6 +45,7 @@ const REDUCED = typeof window !== 'undefined'
 
 export default function Plan() {
   const navigate = useNavigate()
+  useEffect(() => { countStep('plan_seen') }, [])
   const [params] = useSearchParams()
   const [session, setSession]   = useState(null)
   const [map, setMap]           = useState(null)

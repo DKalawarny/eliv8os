@@ -1,6 +1,7 @@
 import { Helmet } from 'react-helmet-async'
 import { Link, useParams } from 'react-router-dom'
 import WayoutNotFound from './NotFound'
+import { step as countStep } from '../../lib/wayout/steps'
 import WayoutShell from './WayoutShell'
 import { SITUATIONS, SITUATION_BY_SLUG } from '../../content/unstuckSituations'
 import { WAYOUT_BASE, WAYOUT_NAME_TITLE, WAYOUT_SITE_URL } from '../../lib/wayout/brand'
@@ -59,6 +60,7 @@ export function SituationPage() {
   const { slug } = useParams()
   const s = SITUATION_BY_SLUG[slug]
   if (!s) return <WayoutNotFound what="situation" />
+  countStep('stuck')
 
   const url = `${WAYOUT_SITE_URL}${WAYOUT_BASE}/stuck/${s.slug}`
 
