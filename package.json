@@ -14,7 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "sitemap": "node scripts/sitemap.mjs",
-    "deploy": "npm run build && rm -f dist/_redirects && wrangler deploy -c wrangler.deploy.jsonc && (node scripts/indexnow.mjs || true)"
+    "deploy": "npm run build && node scripts/check-dist-env.mjs && rm -f dist/_redirects && wrangler deploy -c wrangler.deploy.jsonc && (node scripts/indexnow.mjs || true)"
   },
   "dependencies": {
     "@azure/msal-browser": "^5.8.0",
