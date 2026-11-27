@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async'
 import { supabase } from '../lib/supabase'
 import { SITE_URL, SITE_NAME } from '../lib/seo'
 import Wordmark from '../components/brand/Wordmark'
+import { MIN_PASSWORD_LENGTH } from '../lib/passwordRules'
 
 /**
  * ResetPassword — handles the link from a "Forgot password" email.
@@ -40,7 +41,7 @@ export default function ResetPassword() {
   async function handleSubmit(e) {
     e.preventDefault()
     if (password !== confirm) { setErrorMsg('Passwords do not match.'); return }
-    if (password.length < 8)  { setErrorMsg('Password must be at least 8 characters.'); return }
+    if (password.length < MIN_PASSWORD_LENGTH)  { setErrorMsg(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`); return }
     setStatus('saving')
     setErrorMsg(null)
     const { error } = await supabase.auth.updateUser({ password })
@@ -100,7 +101,7 @@ export default function ResetPassword() {
         ) : (
           <>
             <h1 className="text-2xl font-bold text-ink-900 mb-1 tracking-tight">Set new password</h1>
-            <p className="text-sm text-ink-500 mb-8">Choose something strong, at least 8 characters.</p>
+            <p className="text-sm text-ink-500 mb-8">Choose something strong, at least {MIN_PASSWORD_LENGTH} characters.</p>
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
@@ -111,10 +112,10 @@ export default function ResetPassword() {
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
-                    minLength={8}
+                    minLength={MIN_PASSWORD_LENGTH}
                     value={password}
                     onChange={e => setPassword(e.target.value)}
-                    placeholder="Min. 8 characters"
+                    placeholder={`Min. ${MIN_PASSWORD_LENGTH} characters`}
                     autoComplete="new-password"
                     autoFocus
                     className="pr-14"
@@ -136,7 +137,7 @@ export default function ResetPassword() {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
-                  minLength={8}
+                  minLength={MIN_PASSWORD_LENGTH}
                   value={confirm}
                   onChange={e => setConfirm(e.target.value)}
                   placeholder="Same password again"

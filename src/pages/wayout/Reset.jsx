@@ -4,6 +4,7 @@ import WayoutShell from './WayoutShell'
 import RouteMap from './RouteMap'
 import { supabase } from '../../lib/supabase'
 import { WAYOUT_BASE } from '../../lib/wayout/brand'
+import { MIN_PASSWORD_LENGTH } from '../../lib/passwordRules'
 
 /**
  * The way out — setting a new password.
@@ -95,7 +96,7 @@ export default function Reset() {
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   required
-                  minLength={8}
+                  minLength={MIN_PASSWORD_LENGTH}
                 />
                 <button type="button" className="wayout__pwtoggle" onClick={() => setShow(v => !v)} aria-pressed={show}>
                   {show ? 'Hide' : 'Show'}

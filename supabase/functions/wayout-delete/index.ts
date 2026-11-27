@@ -15,7 +15,7 @@
  *   3. Otherwise the login and the Eliv8 business stay exactly as they were.
  */
 import { json, preflight } from '../_shared/cors.ts'
-import { serviceClient } from '../_shared/supabase.ts'
+import { serviceClient, missingTwoStep } from '../_shared/supabase.ts'
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return preflight()
@@ -27,6 +27,7 @@ Deno.serve(async (req: Request) => {
     if (!token) return json({ error: 'Not signed in.' }, 401)
     const { data: userRes, error: userErr } = await admin.auth.getUser(token)
     if (userErr || !userRes?.user) return json({ error: 'Not signed in.' }, 401)
+    if (missingTwoStep(userRes.user, token)) return json({ error: 'Two-step code required.' }, 401)
     const userId = userRes.user.id
 
     const { error: sErr } = await admin.from('wayout_sessions').delete().eq('user_id', userId)

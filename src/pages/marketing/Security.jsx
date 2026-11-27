@@ -119,7 +119,11 @@ export default function Security() {
           <p>
             Passwords are hashed with bcrypt. We can't see your password, even if
             we wanted to. Password reset flows go through email verification.
-            Multi-factor authentication is on the roadmap.
+            Passwords must be at least 10 characters. Two-step sign-in is available
+            to everyone: turn it on in Settings, then signing in needs your password
+            and a code from an authenticator app on your phone. It is optional, and
+            once it is on, our database refuses any session that has not passed the
+            code, not just the sign-in screen.
           </p>
         </Section>
 
@@ -127,7 +131,7 @@ export default function Security() {
           <p>Honest list of what's not done yet:</p>
           <ul className="mt-3 space-y-2">
             <li>Self-serve data export (today: email us and we'll send it)</li>
-            <li>Multi-factor authentication (planned: 2026)</li>
+            <li>Sign in with Google or Microsoft (planned)</li>
             <li>SOC 2 Type II audit (planned once we cross 100 customers)</li>
             <li>Single sign-on for agency / multi-team accounts (planned)</li>
             <li>Canadian data residency. Today all data is stored in the United States (Oregon)</li>

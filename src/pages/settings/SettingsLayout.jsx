@@ -27,6 +27,7 @@ const SECTIONS = [
   { to: 'billing',      label: 'Billing & usage', description: 'Plan, payment, usage', icon: 'billing'  },
   { to: 'team',         label: 'Team & access', description: 'Staff and advisors',     icon: 'team'     },
   { to: 'integrations', label: 'Integrations', description: 'Connected apps',           icon: 'plug'     },
+  { to: 'security',     label: 'Sign-in & security', description: 'Two-step sign-in',  icon: 'lock'     },
   { to: 'danger',       label: 'Danger zone',  description: 'Regenerate, delete',       icon: 'danger'   },
 ]
 
@@ -146,6 +147,12 @@ function SubNavIcon({ name }) {
         <path d="M15 2v6" />
         <path d="M6 8h12v3a6 6 0 11-12 0V8z" />
         <path d="M12 17v5" />
+      </svg>
+    )
+    case 'lock': return (
+      <svg {...props}>
+        <rect x="4" y="11" width="16" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 018 0v4" />
       </svg>
     )
     case 'danger': return (

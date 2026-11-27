@@ -36,7 +36,7 @@
  */
 
 import { json, preflight } from '../_shared/cors.ts'
-import { serviceClient } from '../_shared/supabase.ts'
+import { serviceClient, missingTwoStep } from '../_shared/supabase.ts'
 import { removeCompanyFiles } from '../_shared/storageCleanup.ts'
 
 Deno.serve(async (req: Request) => {
@@ -65,6 +65,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: userRes, error: userErr } = await admin.auth.getUser(token)
     if (userErr || !userRes?.user) return json({ error: 'Not signed in.' }, 401)
+    if (missingTwoStep(userRes.user, token)) return json({ error: 'Two-step code required.' }, 401)
     const userId = userRes.user.id
 
     // A profile may legitimately not exist yet. No profile means no company,

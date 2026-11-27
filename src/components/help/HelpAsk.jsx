@@ -39,7 +39,7 @@ SUCCESSION: how ready the business is to run without you.
 TOOLS: Forecast cash further out (Cash flow), Price check, Think through a hire (Hiring planner), Plan the team (Org chart), Draft an update for the team (Team newsletter), Work through a decision, Set this quarter's priorities (Rocks), Check a safety rule (Safety).
 QUARTERLY PRIORITIES (ROCKS): pick three to five milestones from your roadmap for the quarter and tick their steps as they get done. Marking one finished marks it finished on the roadmap.
 PRICE CHECK: enter a price, hours, labour cost per hour and materials to see what you keep and how that compares with your finished jobs.
-SETTINGS: your business profile, your team and what each person can see, connecting QuickBooks, and billing.
+SETTINGS: your business profile, your team and what each person can see, connecting QuickBooks, billing, and Sign-in & security (turn optional two-step sign-in on or off with an authenticator app; passwords are at least 10 characters).
 `.trim()
 
 export default function HelpAsk({ faq = [], guides = [] }) {

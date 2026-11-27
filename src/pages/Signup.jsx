@@ -6,6 +6,7 @@ import { SITE_URL, SITE_NAME } from '../lib/seo'
 import { TRIAL_DAYS, SHOW_PUBLIC_PRICE } from '../lib/pricing'
 import { parkPendingAcceptance } from '../lib/terms'
 import Wordmark from '../components/brand/Wordmark'
+import { MIN_PASSWORD_LENGTH } from '../lib/passwordRules'
 
 /**
  * Signup — mirror of Login's split-screen, but the brand-side copy flips
@@ -32,7 +33,7 @@ export default function Signup() {
     // and the box that unlocked it was BELOW it. Daniel, testing it himself:
     // "nope still cant". The button now always works and says what is missing.
     if (!email.trim()) return setError('Enter your email address.')
-    if (password.length < 8) return setError(`Your password needs at least 8 characters. It has ${password.length}.`)
+    if (password.length < MIN_PASSWORD_LENGTH) return setError(`Your password needs at least ${MIN_PASSWORD_LENGTH} characters. It has ${password.length}.`)
     if (!agreed) return setError('Tick the box above to accept the pilot agreement, then create your account.')
     setLoading(true)
     setError(null)
@@ -141,10 +142,10 @@ export default function Signup() {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
-                  minLength={8}
+                  minLength={MIN_PASSWORD_LENGTH}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  placeholder="Min. 8 characters"
+                  placeholder={`Min. ${MIN_PASSWORD_LENGTH} characters`}
                   autoComplete="new-password"
                   className="pr-10"
                 />
@@ -156,10 +157,10 @@ export default function Signup() {
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
               </div>
-              <p className={`text-xs mt-1.5 ${password.length > 0 && password.length < 8 ? 'text-red-600 font-medium' : 'text-ink-500'}`}>
-                {password.length > 0 && password.length < 8
-                  ? `At least 8 characters. ${8 - password.length} more to go.`
-                  : 'At least 8 characters. Mixing letters and numbers makes it stronger.'}
+              <p className={`text-xs mt-1.5 ${password.length > 0 && password.length < MIN_PASSWORD_LENGTH ? 'text-red-600 font-medium' : 'text-ink-500'}`}>
+                {password.length > 0 && password.length < MIN_PASSWORD_LENGTH
+                  ? `At least ${MIN_PASSWORD_LENGTH} characters. ${MIN_PASSWORD_LENGTH - password.length} more to go.`
+                  : `At least ${MIN_PASSWORD_LENGTH} characters. Mixing letters and numbers makes it stronger.`}
               </p>
             </div>
 

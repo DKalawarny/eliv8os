@@ -1,3 +1,4 @@
+import TwoStepGate from './components/TwoStepGate'
 import { lazy, Suspense, useEffect } from 'react'
 import { WAYOUT_BASE, WAYOUT_SITE_URL, onOwnDomain } from './lib/wayout/brand'
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -48,6 +49,7 @@ const BillingSettings      = lazy(() => import('./pages/settings/BillingSettings
 const TeamSettings         = lazy(() => import('./pages/settings/TeamSettings'))
 const IntegrationsSettings = lazy(() => import('./pages/settings/IntegrationsSettings'))
 const DangerSettings       = lazy(() => import('./pages/settings/DangerSettings'))
+const SecuritySettings     = lazy(() => import('./pages/settings/SecuritySettings'))
 const Help                 = lazy(() => import('./pages/Help'))
 const Invite         = lazy(() => import('./pages/Invite'))
 const StaffPortal    = lazy(() => import('./pages/StaffPortal'))
@@ -159,9 +161,18 @@ function AppLayout() {
 }
 
 function RequireAuth({ children }) {
-  const { session, profile, onboarded, loading, isPersonal } = useAuth()
+  const { session, loading } = useAuth()
   if (loading) return <LoadingScreen />
   if (!session) return <Navigate to="/login" replace />
+  // 🔴 The two-step code comes BEFORE the profile checks below: with two-step
+  // on, a password-only session cannot read its own profile (migration 107),
+  // and a missing profile would otherwise send the owner into onboarding.
+  return <TwoStepGate><RequireAuthInner>{children}</RequireAuthInner></TwoStepGate>
+}
+
+function RequireAuthInner({ children }) {
+  const { profile, onboarded, loading, isPersonal } = useAuth()
+  if (loading) return <LoadingScreen />
   // ⭐ A personal account (the way out) has no business and never will, so
   // `onboarded` is permanently false and the redirect below would drop them
   // into BUSINESS onboarding — asked their annual revenue by a product they
@@ -205,7 +216,7 @@ function RequireSession({ children }) {
   const { session, loading } = useAuth()
   if (loading) return <LoadingScreen />
   if (!session) return <Navigate to="/login" replace />
-  return children
+  return <TwoStepGate>{children}</TwoStepGate>
 }
 
 /**
@@ -225,7 +236,7 @@ function RequireWayout({ children }) {
     // WAYOUT_BASE: on getunstuckmap.com the address has no /wayout part.
     return <Navigate to={`${WAYOUT_BASE}/enter?next=${encodeURIComponent(location.pathname)}`} replace />
   }
-  return children
+  return <TwoStepGate>{children}</TwoStepGate>
 }
 
 function RedirectIfAuthed({ children }) {
@@ -524,6 +535,7 @@ export default function App() {
             <Route path="billing"        element={<BillingSettings />} />
             <Route path="team"           element={<TeamSettings />} />
             <Route path="integrations"   element={<IntegrationsSettings />} />
+            <Route path="security"       element={<SecuritySettings />} />
             <Route path="danger"         element={<DangerSettings />} />
           </Route>
 

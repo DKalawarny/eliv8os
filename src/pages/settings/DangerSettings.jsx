@@ -7,6 +7,7 @@ import { callClaude, SONNET } from '../../lib/anthropic'
 import { fetchWebsiteContent } from '../../lib/websiteScraper'
 import { assignMilestoneDates, buildDependencyUpdates } from '../../lib/milestoneDates'
 import { roadmapFingerprint } from '../../lib/roadmapFingerprint'
+import { MIN_PASSWORD_LENGTH } from '../../lib/passwordRules'
 
 /**
  * DangerSettings — destructive actions. Conventional "danger zone" pattern
@@ -44,7 +45,7 @@ export default function DangerSettings() {
   async function handlePasswordChange(e) {
     e.preventDefault()
     if (pwNew !== pwConfirm) { setPwError('New passwords do not match.'); return }
-    if (pwNew.length < 8)    { setPwError('Password must be at least 8 characters.'); return }
+    if (pwNew.length < MIN_PASSWORD_LENGTH)    { setPwError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`); return }
     setPwState('saving'); setPwError(null)
     const { error } = await supabase.auth.updateUser({ password: pwNew })
     if (error) { setPwError(error.message); setPwState('error') }
@@ -201,10 +202,10 @@ export default function DangerSettings() {
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'}
-                  required minLength={8}
+                  required minLength={MIN_PASSWORD_LENGTH}
                   value={pwNew}
                   onChange={e => setPwNew(e.target.value)}
-                  placeholder="Min. 8 characters"
+                  placeholder={`Min. ${MIN_PASSWORD_LENGTH} characters`}
                   autoComplete="new-password"
                   className="pr-14"
                 />
@@ -218,7 +219,7 @@ export default function DangerSettings() {
               <label className="block text-xs font-semibold uppercase tracking-widest text-ink-500 mb-1.5">Confirm new password</label>
               <input
                 type={showPw ? 'text' : 'password'}
-                required minLength={8}
+                required minLength={MIN_PASSWORD_LENGTH}
                 value={pwConfirm}
                 onChange={e => setPwConfirm(e.target.value)}
                 placeholder="Same password again"
