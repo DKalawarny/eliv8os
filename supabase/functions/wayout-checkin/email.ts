@@ -17,11 +17,16 @@ import type { Step } from '../_shared/pathNext.ts'
 
 export const SITE = 'https://getunstuckmap.com'
 
+/** The PATH look (wayout.css .wayout__path, Nov 2026): bright green, chunky
+ *  bottom edges, white cards, heavy type. ⚠️ Borders, not box-shadow, make the
+ *  chunky edge: Outlook and some Gmail views drop box-shadow. */
 const C = {
-  page: '#F3EEE1', paper: '#FFFDF8', ink: '#23301F', soft: '#5F6956',
-  green: '#2F7D4F', sun: '#FFB43A', sunInk: '#8A5A06', line: '#E4DECB', card: '#FFF6E3',
+  page: '#F3EEE1', paper: '#FFFDF8', ink: '#23301F', soft: '#5E6A57',
+  green: '#1DB45A', greenD: '#13893F', greenSoft: '#DDF6E5', brand: '#2F7D4F',
+  amber: '#FFB020', amberD: '#D98500', sun: '#FFB43A', sunInk: '#8A5A06',
+  sky: '#2E9BF0', skyD: '#1C74BA', line: '#E8E0CC', track: '#F1EBDD',
 }
-const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
+const FONT = "Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 
 export function esc(s: string): string {
   return String(s ?? '')
@@ -41,45 +46,68 @@ export interface Parts {
   heading: string
   intro?: string
   card?: { label: string; title: string; sub?: string; pill?: string }
+  /** Steps done of total, drawn as the path's green bar. */
+  progress?: { done: number; total: number }
   body: string
   cta: string
   link: string
 }
 
 export function emailHtml(p: Parts, first: string, stopLink: string): string {
+  const link = esc(p.link)
+  // ⭐ The whole card is a link to the same place as the button (Daniel, 26 Nov:
+  // "is it clickable?"). People tap the thing they are reading, not the button.
   const card = p.card ? `
-    <tr><td style="padding:0 32px 22px">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${C.card};border-radius:16px;border-bottom:4px solid #F3D9A6">
-        <tr><td style="padding:18px 20px">
-          <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800;color:${C.sunInk};margin:0 0 6px">${esc(p.card.label)}</div>
-          <div style="font-size:19px;line-height:1.35;font-weight:800;color:${C.ink}">${esc(p.card.title)}</div>
-          ${p.card.sub ? `<div style="font-size:15px;line-height:1.6;color:${C.soft};margin-top:8px">${esc(p.card.sub)}</div>` : ''}
-          ${p.card.pill ? `<div style="margin-top:12px"><span style="display:inline-block;background:#E3F1FD;color:#1C74BA;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px">${esc(p.card.pill)}</span></div>` : ''}
-        </td></tr>
+    <tr><td style="padding:0 28px 20px">
+      <a href="${link}" style="display:block;text-decoration:none;color:${C.ink}">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;border:2px solid ${C.line};border-bottom-width:5px;border-radius:20px">
+        <tr>
+          <td width="64" valign="top" style="padding:18px 0 18px 16px">
+            <div style="width:56px;height:52px;line-height:52px;border-radius:50%;background:${C.amber};border-bottom:5px solid ${C.amberD};color:#ffffff;text-align:center;font-size:22px;font-weight:900">&#9654;&#xFE0E;</div>
+          </td>
+          <td valign="middle" style="padding:16px 18px 16px 14px">
+            <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:900;color:${C.amberD};margin:0 0 4px">${esc(p.card.label)}</div>
+            <div style="font-size:19px;line-height:1.3;font-weight:900;color:${C.ink}">${esc(p.card.title)}</div>
+            ${p.card.sub ? `<div style="font-size:15px;line-height:1.5;font-weight:600;color:${C.soft};margin-top:6px">${esc(p.card.sub)}</div>` : ''}
+            ${p.card.pill ? `<div style="margin-top:10px"><span style="display:inline-block;background:#E3F1FD;color:${C.skyD};font-size:13px;font-weight:800;border-radius:999px;padding:4px 12px">${esc(p.card.pill)}</span></div>` : ''}
+          </td>
+        </tr>
       </table>
+      </a>
     </td></tr>` : ''
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(p.subject)}</title></head>
+  const pct = p.progress && p.progress.total ? Math.max(4, Math.min(100, Math.round(100 * p.progress.done / p.progress.total))) : 0
+  const bar = pct ? `
+    <tr><td style="padding:0 28px 20px">
+      <div style="font-size:13px;font-weight:800;color:${C.soft};margin:0 0 6px">${p.progress!.done} of ${p.progress!.total} steps done</div>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${C.track};border-radius:999px"><tr>
+        <td width="${pct}%" style="background:${C.green};border-radius:999px;height:14px;font-size:0;line-height:0">&nbsp;</td>
+        ${pct < 100 ? '<td style="font-size:0;line-height:0">&nbsp;</td>' : ''}
+      </tr></table>
+    </td></tr>` : ''
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;800;900&display=swap" rel="stylesheet"><title>${esc(p.subject)}</title></head>
 <body style="margin:0;padding:0;background:${C.page}">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${C.page}">
-<tr><td align="center" style="padding:28px 12px">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:${C.paper};border-radius:22px;font-family:${FONT};color:${C.ink}">
-    <tr><td style="padding:26px 32px 22px;border-bottom:1px solid ${C.line}">
-      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${C.sun};vertical-align:middle;margin-right:8px"></span><span style="font-size:16px;font-weight:800;color:${C.green};vertical-align:middle">Unstuck Map</span>
+<tr><td align="center" style="padding:24px 12px">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:${C.paper};border:2px solid ${C.line};border-bottom-width:5px;border-radius:24px;font-family:${FONT};color:${C.ink}">
+    <tr><td style="padding:22px 28px 18px;border-bottom:2px solid ${C.line}">
+      <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${C.sun};vertical-align:middle;margin-right:8px"></span><span style="font-size:17px;font-weight:900;color:${C.brand};vertical-align:middle">Unstuck Map</span>
     </td></tr>
-    <tr><td style="padding:28px 32px 0">
-      <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800;color:${C.sunInk};margin:0 0 10px">${esc(p.eyebrow)}</div>
-      <h1 style="font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-0.3px;margin:0 0 14px;color:${C.ink}">${esc(p.heading)}</h1>
-      <p style="font-size:16px;line-height:1.65;color:${C.soft};margin:0 0 20px">Hi ${esc(first)}.${p.intro ? ` ${esc(p.intro)}` : ''}</p>
+    <tr><td style="padding:26px 28px 0">
+      <div style="display:inline-block;background:${C.greenSoft};color:${C.greenD};font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:900;border-radius:999px;padding:5px 12px;margin:0 0 12px">${esc(p.eyebrow)}</div>
+      <h1 style="font-size:28px;line-height:1.12;font-weight:900;letter-spacing:-0.5px;margin:0 0 12px;color:${C.ink}">${esc(p.heading)}</h1>
+      <p style="font-size:16px;line-height:1.6;font-weight:600;color:${C.soft};margin:0 0 20px">Hi ${esc(first)}.${p.intro ? ` ${esc(p.intro)}` : ''}</p>
     </td></tr>
+    ${bar}
     ${card}
-    <tr><td style="padding:0 32px">
-      <p style="font-size:16px;line-height:1.65;color:${C.ink};margin:0 0 22px">${esc(p.body)}</p>
-      <a href="${p.link}" style="display:inline-block;background:${C.green};color:#ffffff;text-decoration:none;font-size:16px;font-weight:800;border-radius:999px;padding:14px 28px;border-bottom:4px solid #1F5A37">${esc(p.cta)}</a>
+    <tr><td style="padding:0 28px">
+      <p style="font-size:16px;line-height:1.6;font-weight:600;color:${C.ink};margin:0 0 20px">${esc(p.body)}</p>
+      <a href="${link}" style="display:block;text-align:center;background:${C.green};color:#ffffff;text-decoration:none;font-size:17px;font-weight:900;border-radius:16px;padding:16px 20px;border-bottom:5px solid ${C.greenD}">${esc(p.cta)}</a>
     </td></tr>
-    <tr><td style="padding:30px 32px 28px">
-      <div style="border-top:1px solid ${C.line};padding-top:16px;font-size:12px;line-height:1.7;color:${C.soft}">
+    <tr><td style="padding:28px 28px 26px">
+      <div style="border-top:2px solid ${C.line};padding-top:16px;font-size:12px;line-height:1.7;font-weight:600;color:${C.soft}">
         You get these because you have a plan on Unstuck Map. Unstuck Map is a planning tool, not legal, financial or tax advice. Every choice is yours.<br>
-        <a href="${SITE}" style="color:${C.green};text-decoration:none">getunstuckmap.com</a> &middot; <a href="${stopLink}" style="color:${C.soft};text-decoration:underline">Stop these check-ins</a>
+        <a href="${SITE}" style="color:${C.greenD};text-decoration:none;font-weight:800">getunstuckmap.com</a> &middot; <a href="${stopLink}" style="color:${C.soft};text-decoration:underline">Stop these check-ins</a>
       </div>
     </td></tr>
   </table>
@@ -99,10 +127,10 @@ export function stoppedPage(): string {
 <body style="margin:0;background:${C.page};font-family:${FONT};color:${C.ink}">
 <div style="max-width:460px;margin:12vh auto;padding:0 16px">
   <div style="background:${C.paper};border-radius:22px;padding:28px 28px 30px">
-    <div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${C.sun};margin-right:8px"></span><b style="color:${C.green}">Unstuck Map</b></div>
+    <div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${C.sun};margin-right:8px"></span><b style="color:${C.brand}">Unstuck Map</b></div>
     <h1 style="font-size:24px;margin:22px 0 10px">That's stopped.</h1>
     <p style="font-size:16px;line-height:1.6;color:${C.soft};margin:0 0 22px">No more check-ins. Your plan is untouched and still there whenever you want it.</p>
-    <a href="${SITE}/plan" style="display:inline-block;background:${C.green};color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:13px 24px">Open your plan</a>
+    <a href="${SITE}/plan" style="display:inline-block;background:${C.green};color:#fff;text-decoration:none;font-weight:900;border-radius:16px;padding:14px 24px;border-bottom:5px solid ${C.greenD}">Open your plan</a>
   </div>
 </div></body>`
 }
@@ -180,7 +208,9 @@ export function composeMove(title: string, gate: string, count: number, record: 
 
 /** A check-in for someone on the PATH: the one step, linked straight to it. */
 export function composePath(p: { due: Step | null; next: Step | null; done: number; total: number }, count: number): Omit<Parts, 'link'> & { step: Step | null } {
-  const record = p.done ? `You have done ${p.done} of ${p.total} steps.` : undefined
+  // The count shows as the green bar; no sentence repeating it.
+  const record: string | undefined = undefined
+  const progress = p.done && p.total ? { done: p.done, total: p.total } : undefined
   const mins = (s: Step) => (s.minutes ? `About ${s.minutes} minutes` : undefined)
   if (count >= 6 && !p.due) {
     const s = p.next
@@ -189,7 +219,7 @@ export function composePath(p: { due: Step | null; next: Step | null; done: numb
       intro: record ?? 'Nothing is lost while you are away.',
       card: s ? { label: 'Next step', title: plain(s.title), pill: mins(s) } : undefined,
       body: 'Pick up at this step whenever you are ready. If your life has changed, open it and tap "It didn\'t work", and the path moves on.',
-      cta: 'Open this step', step: s,
+      cta: 'Open this step', step: s, progress,
     }
   }
   if (count >= 4 && count < 6) {
@@ -199,7 +229,7 @@ export function composePath(p: { due: Step | null; next: Step | null; done: numb
       intro: `${record ? `${record} ` : ''}Nothing has moved on your path for a while.`,
       card: s ? { label: 'Next step', title: plain(s.title) } : undefined,
       body: `If a step cannot happen, open it and tap "It didn't work". The path moves on without it. If you would rather not get these, the link at the bottom stops them for good.${count === 5 ? ' Otherwise they come once a month from now on.' : ''}`,
-      cta: 'Open your path', step: s,
+      cta: 'Open your path', step: s, progress,
     }
   }
   if (p.due) {
@@ -208,7 +238,7 @@ export function composePath(p: { due: Step | null; next: Step | null; done: numb
       intro: record,
       card: { label: 'Your step', title: plain(p.due.title), sub: p.due.why ? plain(p.due.why, true) : undefined, pill: mins(p.due) },
       body: 'Open your path and tap it once it is done.',
-      cta: 'Open this step', step: p.due,
+      cta: 'Open this step', step: p.due, progress,
     }
   }
   const s = p.next!
@@ -219,7 +249,7 @@ export function composePath(p: { due: Step | null; next: Step | null; done: numb
       intro: record ?? 'You already took the first step: you looked honestly at where you are and made a plan.',
       card: { label: 'Next step', title: plain(s.title), sub: s.why ? plain(s.why, true) : undefined, pill: mins(s) },
       body: 'Tap it on your path when it is done.',
-      cta: 'Open this step', step: s,
+      cta: 'Open this step', step: s, progress,
     }
   }
   if (count >= 2) {
@@ -228,7 +258,7 @@ export function composePath(p: { due: Step | null; next: Step | null; done: numb
       intro: record,
       card: { label: 'Next step', title: plain(s.title), pill: mins(s) },
       body: 'If it cannot happen, open it and tap "It didn\'t work". The path moves on, and nothing is lost.',
-      cta: 'Open this step', step: s,
+      cta: 'Open this step', step: s, progress,
     }
   }
   return {
@@ -236,6 +266,6 @@ export function composePath(p: { due: Step | null; next: Step | null; done: numb
     intro: record,
     card: { label: 'Next step', title: plain(s.title), sub: s.why ? plain(s.why, true) : undefined, pill: mins(s) },
     body: 'Tap it on your path when it is done. Every step you finish stays on your path, so even ten minutes counts.',
-    cta: 'Open this step', step: s,
+    cta: 'Open this step', step: s, progress,
   }
 }
