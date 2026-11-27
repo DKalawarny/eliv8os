@@ -46,7 +46,8 @@ interface Due {
  *
  * ⚠️ It escalates toward asking whether to stop, rather than toward asking
  * harder. Someone who has ignored four of these is telling us something, and
- * the honest response is to offer the door.
+ * the honest response is to offer the door. After six it slows to once a
+ * month and never stops on its own (Daniel, 26 Nov 2026); the stop link always works.
  */
 // The words and the look of every check-in live in ./email.ts.
 
@@ -130,7 +131,7 @@ Deno.serve(async (req: Request) => {
        * ⚠️ The record (what they finished) is NOT on the fourth one: that
        * email offers to stop, and opening it with a tally reads as making a point.
        */
-      const record = row.checkin_count >= 4 || usePath
+      const record = (row.checkin_count >= 4 && row.checkin_count < 6) || usePath
         ? null
         : alreadyDone((pbs ?? []).filter(p => p.done_at).map(p => p.done_at as string))
       // ⭐ Links go to getunstuckmap.com itself, and a path step opens on that step.

@@ -136,16 +136,29 @@ export function composeMove(title: string, gate: string, count: number, record: 
   if (count === 0) {
     return {
       subject: 'Your first step is ready', eyebrow: 'Your plan', heading: 'Start with one small step',
-      intro: 'You made your plan. The way through it is one small step at a time.', card,
+      intro: 'You already took the first step: you looked honestly at where you are and made a plan.', card,
       body: 'Your path breaks this move into small steps. Open it, do the first one, and tap it when it is done.',
       cta: 'Start step one', link: `${SITE}/path`,
+    }
+  }
+  /**
+   * ⭐ ONCE A MONTH, FOR GOOD (Daniel, 26 Nov 2026: "shouldn't stop after 6,
+   * just goes to once a month"). Never a guilt line: the plan waits, and a
+   * changed life is a reason to rework it, not a failure.
+   */
+  if (count >= 6) {
+    return {
+      subject: 'Your plan is still here', eyebrow: 'Once a month', heading: 'Your plan is still here',
+      intro: record ?? 'Nothing is lost while you are away.', card,
+      body: 'Life changes. If yours has, open your plan and write what is different under the move, and it gets reworked around what is true now. If not, pick up where you left off.',
+      cta: 'Open your plan',
     }
   }
   if (count >= 4) {
     return {
       subject: 'Should these check-ins stop?', eyebrow: 'A check-in', heading: 'Should these check-ins stop?',
       intro: 'Nothing has changed on your plan for a while.', card,
-      body: 'If this move stalled, open your plan and write what got in the way under it. The move gets reworked around it. If you would rather not get these, the link at the bottom stops them for good.',
+      body: `If this move stalled, open your plan and write what got in the way under it. The move gets reworked around it. If you would rather not get these, the link at the bottom stops them for good.${count === 5 ? ' Otherwise they come once a month from now on.' : ''}`,
       cta: 'Open your plan',
     }
   }
@@ -160,7 +173,7 @@ export function composeMove(title: string, gate: string, count: number, record: 
   return {
     subject: `How's "${t}" going?`, eyebrow: 'Your check-in', heading: 'How is your move going?',
     intro: record ?? undefined, card,
-    body: 'When you get there, tick it off on your plan. Stuck on one part? Ask in the box under the move.',
+    body: 'When you get there, tick it off on your plan. Stuck on one part? Ask in the box under the move. Every step you finish stays on your plan, so even ten minutes counts.',
     cta: 'Open your plan',
   }
 }
@@ -169,13 +182,23 @@ export function composeMove(title: string, gate: string, count: number, record: 
 export function composePath(p: { due: Step | null; next: Step | null; done: number; total: number }, count: number): Omit<Parts, 'link'> & { step: Step | null } {
   const record = p.done ? `You have done ${p.done} of ${p.total} steps.` : undefined
   const mins = (s: Step) => (s.minutes ? `About ${s.minutes} minutes` : undefined)
-  if (count >= 4) {
+  if (count >= 6 && !p.due) {
+    const s = p.next
+    return {
+      subject: 'Your path is still here', eyebrow: 'Once a month', heading: 'Your path is still here',
+      intro: record ?? 'Nothing is lost while you are away.',
+      card: s ? { label: 'Next step', title: plain(s.title), pill: mins(s) } : undefined,
+      body: 'Pick up at this step whenever you are ready. If your life has changed, open it and tap "It didn\'t work", and the path moves on.',
+      cta: 'Open this step', step: s,
+    }
+  }
+  if (count >= 4 && count < 6) {
     const s = p.due ?? p.next
     return {
       subject: 'Should these check-ins stop?', eyebrow: 'A check-in', heading: 'Should these check-ins stop?',
       intro: `${record ? `${record} ` : ''}Nothing has moved on your path for a while.`,
       card: s ? { label: 'Next step', title: plain(s.title) } : undefined,
-      body: 'If a step cannot happen, open it and tap "It didn\'t work". The path moves on without it. If you would rather not get these, the link at the bottom stops them for good.',
+      body: `If a step cannot happen, open it and tap "It didn't work". The path moves on without it. If you would rather not get these, the link at the bottom stops them for good.${count === 5 ? ' Otherwise they come once a month from now on.' : ''}`,
       cta: 'Open your path', step: s,
     }
   }
@@ -193,7 +216,7 @@ export function composePath(p: { due: Step | null; next: Step | null; done: numb
   if (count === 0) {
     return {
       subject: `Your first step: ${plain(s.title)}`, eyebrow: 'Your plan', heading: 'Start with one small step',
-      intro: record ?? 'You made your plan. The way through it is one small step at a time.',
+      intro: record ?? 'You already took the first step: you looked honestly at where you are and made a plan.',
       card: { label: 'Next step', title: plain(s.title), sub: s.why ? plain(s.why, true) : undefined, pill: mins(s) },
       body: 'Tap it on your path when it is done.',
       cta: 'Open this step', step: s,
@@ -212,7 +235,7 @@ export function composePath(p: { due: Step | null; next: Step | null; done: numb
     subject: `Your next step: ${plain(s.title)}`, eyebrow: 'Your check-in', heading: 'Your next step is ready',
     intro: record,
     card: { label: 'Next step', title: plain(s.title), sub: s.why ? plain(s.why, true) : undefined, pill: mins(s) },
-    body: 'Tap it on your path when it is done.',
+    body: 'Tap it on your path when it is done. Every step you finish stays on your path, so even ten minutes counts.',
     cta: 'Open this step', step: s,
   }
 }
