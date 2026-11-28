@@ -32,3 +32,16 @@ describe('no dashes in anything a person reads', () => {
     expect(forReaders('Picture your Tuesday — calm.')).toBe('Picture the life you are aiming for, calm.')
   })
 })
+
+// Run over a whole answer at once, a "- " list marker at the start of a line read as
+// a dash between words: "\n- 8:1-11" became ", 8:1-11" (found in kinwove 27 Nov 2026;
+// Solomon's answers go through the same function).
+describe('plainDashes over several lines', () => {
+  it('leaves list markers and line breaks alone', () => {
+    const md = 'Three steps:\n- Pay the card first\n- Then the loan — the one costing most\n1. Call the bank'
+    expect(plainDashes(md)).toBe('Three steps:\n- Pay the card first\n- Then the loan, the one costing most\n1. Call the bank')
+  })
+  it('never pairs a dash on one line with a dash on the next', () => {
+    expect(plainDashes('Cash is tight — be careful\nNext month — better')).not.toContain('\n,')
+  })
+})
