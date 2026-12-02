@@ -2150,6 +2150,9 @@ h1.wayout__heroline {
 
 .wayout__ask2 { display: flex; flex-direction: column; min-height: min(660px, 76vh); }
 
+/* ⭐ The free check: one question in a readable column, not the full page width. */
+.wayout__ask2--calm { width: 100%; max-width: 760px; margin-inline: auto; }
+
 .wayout__prog {
   height: 5px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 30px;
 }

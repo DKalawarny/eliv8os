@@ -10,7 +10,6 @@ import { tidyQuote } from '../../lib/wayout/tidyQuote'
 import { WAYOUT_PAYMENTS_LIVE } from '../../lib/wayout/pricing'
 import { Marked } from '../../lib/wayout/marked.jsx'
 import { tapProgress } from '../../lib/wayout/progress'
-import PlanSoFar from './PlanSoFar'
 import { readSource } from '../../lib/wayout/source'
 
 /**
@@ -59,10 +58,8 @@ export default function Diagnostic() {
    * somebody who had just clicked the answer. A second sales page behind a
    * call to action is a door that opens onto another door.
    *
-   * ⭐ NOTHING WAS LOST BY DELETING IT. The four paths were the substance, and
-   * they already sit under every question in the "Still on the table" rail —
-   * where they do more work, because they are visibly waiting to be crossed off.
-   * The one sentence worth keeping rides above the first question as a deck.
+   * ⭐ The four paths were the substance, and they show on the result. The one
+   * sentence worth keeping rides above the first question as a deck.
    *
    * ⚠️ So step 0 is now the first thing anyone sees, and the first thing on it is
    * a question with tappable answers. See the shell props below: step 0 is also
@@ -88,24 +85,6 @@ export default function Diagnostic() {
   const [otherLen, setOtherLen]   = useState(0)
 
   const q = DIAGNOSTIC_QUESTIONS[step]
-
-  /**
-   * ⭐⭐ WHAT THEY HAVE SAID SO FAR, in their own labels, grouped under the rows
-   * the plan sheet keeps. Only questions already ANSWERED: showing the current
-   * one would make the sheet jump as they tap, and the point of it is that it
-   * only ever grows.
-   * ⚠️ The money tap and the country are left out on purpose: money shows on
-   * the sheet later, as their own figures, and a country is not part of a plan.
-   */
-  const SHEET_ROWS = { goalType: 'What you want', horizon: 'How soon', immovable: 'What stays put', asset: 'What you have to work with' }
-  const sheet = DIAGNOSTIC_QUESTIONS.slice(0, Math.max(step, 0)).filter(past => SHEET_ROWS[past.key]).map(past => {
-    const v = answers[past.key]
-    const labels = (Array.isArray(v) ? v : v ? [v] : [])
-      .map(k => past.options.find(o => o.key === k)?.label)
-      .filter(Boolean)
-    const own = answers[`${past.key}Other`]
-    return { label: SHEET_ROWS[past.key], items: own ? [...labels, own] : labels }
-  })
 
   /** Record and land. Split out so the note step can call it too. */
   function finish(all) {
@@ -275,7 +254,7 @@ export default function Diagnostic() {
           wanting two questions side by side, and this does not do that — it is
           one question, given room. Daniel, seeing the 570px card in a 1400px
           window: "this is too small by a bit." */}
-      <div className="wayout__ask2">
+      <div className="wayout__ask2 wayout__ask2--calm">
 
         {/* ⭐ The bar is the spine. It is the one element that says "you are
             moving" on every screen, and it animates on every change — which is
@@ -378,27 +357,10 @@ export default function Diagnostic() {
           )}
         </div>
 
-        {/* ⭐⭐ WHAT IT KNOWS SO FAR, as the plan it is becoming. This was a strip
-            of tokens; it is now the same sheet the questions after this keep
-            filling, so six taps and the rest read as one thing being built. */}
-        <PlanSoFar rows={sheet} empty="Nothing yet. Six taps is enough to start." />
-
-        {/* ⚠️ NEUTRAL THE WHOLE WAY THROUGH, and the label says so. The rules are
-            a ladder — first check that fires wins — so nothing is genuinely ruled
-            out until the last answer lands. Dimming one early and bringing it
-            back would be the page lying, which is the one thing it cannot do. */}
-        <div className="wayout__rail">
-          <p className="wayout__raill">Still on the table</p>
-          <div className="wayout__rails">
-            {Object.entries(PATHS).map(([k, p]) => (
-              <div className="wayout__p" key={k}>
-                <b>{p.name}</b>
-                <s>{p.gist}</s>
-              </div>
-            ))}
-          </div>
-        </div>
-
+        {/* ⭐ ONE QUESTION AND ITS ANSWERS, nothing else. The plan sheet and the
+            "Still on the table" cards sat here until 1 Dec 2026: Daniel, "a bit
+            too much going on here, it's messy and distracting". The plan sheet
+            begins in the longer questions; the four paths show on the result. */}
         {/* ⚠️ ON STEP 0 THERE IS NOWHERE BACK INSIDE THIS PAGE any more, so the
             arrow leaves it. Left as a button that steps to -1 it would render a
             screen that no longer exists. */}

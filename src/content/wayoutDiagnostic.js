@@ -240,11 +240,11 @@ export const DIAGNOSTIC_QUESTIONS = [
     // each question gets a reason to exist before it is asked.
     kicker: 'What you are working with',
     multi: true,
-    question: 'What do you already have that could make money? Tap any.',
+    question: 'What do you already have that could make money?',
     // ⚠️ Somebody who tapped only "More time" was asked what could make money,
     // which is the question that told a time person this was not for them.
     // Same options and the same rules read them; only the words change.
-    questionFor: a => onlyTime(a) ? 'What do you already have that could help? Tap any.' : null,
+    questionFor: a => onlyTime(a) ? 'What do you already have that could help?' : null,
     hint: 'Pick any that apply.',
     options: [
       { key: 'vehicle',  label: 'A vehicle or tools' },
@@ -253,7 +253,6 @@ export const DIAGNOSTIC_QUESTIONS = [
       { key: 'cash',     label: 'Savings or cash' },
       { key: 'property', label: 'A property I could sell' },
       { key: 'business', label: 'A business already' },
-      { key: 'other',    label: 'Something else' },
       { key: 'none',     label: 'Not much', exclusive: true },
     ],
   },
@@ -425,7 +424,13 @@ export const PATHS = {
 const wants = (a, k) => Array.isArray(a?.goalType) ? a.goalType.includes(k) : a?.goalType === k
 /** ⚠️ `immovable` and `asset` are lists now; everything below reads membership. */
 const has = (a, f, k) => Array.isArray(a?.[f]) ? a[f].includes(k) : a?.[f] === k
-const none = (a, f) => { const v = a?.[f]; return !v || (Array.isArray(v) && (!v.length || v.includes('none'))) }
+// ⚠️ Something typed in the Other box is an answer, so it is not "none".
+const none = (a, f) => {
+  const v = a?.[f]
+  if (Array.isArray(v) && v.includes('none')) return true
+  if (a?.[`${f}Other`]) return false
+  return !v || (Array.isArray(v) && !v.length)
+}
 
 export function choosePath(a) {
   // Someone with nothing left over cannot start anything that needs money or
