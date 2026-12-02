@@ -1,3 +1,4 @@
+import { captchaToken } from '../../lib/captcha'
 import { useEffect, useState } from 'react'
 import { step as countStep } from '../../lib/wayout/steps'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -142,7 +143,7 @@ export default function Enter() {
     try {
       const { error: e } = await supabase.auth.signInWithOtp({
         email: email.trim(),
-        options: { emailRedirectTo: `${window.location.origin}${next}`, shouldCreateUser: false },
+        options: { emailRedirectTo: `${window.location.origin}${next}`, shouldCreateUser: false, captchaToken: await captchaToken() },
       })
       // ⚠️ Same answer whether or not the email has an account — telling a
       // stranger which emails are registered is a leak.
@@ -172,6 +173,7 @@ export default function Enter() {
       // sending somebody mid-recovery into another product's branding at the
       // least confident moment they will ever have with us.
       redirectTo: `${window.location.origin}${WAYOUT_BASE}/reset`,
+      captchaToken: await captchaToken(),
     })
     setBusy(false)
     if (e3) setError(e3.message)
@@ -197,7 +199,7 @@ export default function Enter() {
         // auth.uid() null. TermsGate flushes it on the first authenticated load
         // and keeps this timestamp, which is when they actually agreed.
         parkPendingAcceptance()
-        const { data, error: e1 } = await supabase.auth.signUp({ email, password })
+        const { data, error: e1 } = await supabase.auth.signUp({ email, password, options: { captchaToken: await captchaToken() } })
         if (e1) throw e1
         countStep('enter_sent')
         trackSiteEvent('signup_done')
@@ -205,7 +207,7 @@ export default function Enter() {
         else setSent(true)                  // confirmation email path
       } else {
         setRemember(remember)   // before sign-in, so the session is written to the right place
-        const { error: e2 } = await supabase.auth.signInWithPassword({ email, password })
+        const { error: e2 } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: await captchaToken() } })
         if (e2) throw e2
         countStep('enter_sent')
         /**

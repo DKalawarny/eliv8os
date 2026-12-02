@@ -15,6 +15,7 @@
  */
 
 // deno-lint-ignore-file no-external-import
+import { serviceClient } from '../_shared/supabase.ts'
 import { corsHeaders, json, preflight } from '../_shared/cors.ts'
 
 const NOTIFY_TO = 'dkalawarny@hotmail.com'
@@ -22,6 +23,12 @@ const NOTIFY_TO = 'dkalawarny@hotmail.com'
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return preflight()
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405)
+
+  // Only our own database may send these (migration 110). Open, anyone could
+  // fill the inbox.
+  const { data: row } = await serviceClient().from('internal_secrets').select('value').eq('key', 'notify_email').maybeSingle()
+  const expected = (row as { value: string } | null)?.value ?? ''
+  if (!expected || req.headers.get('x-notify-secret') !== expected) return json({ error: 'no' }, 401)
 
   const apiKey = Deno.env.get('RESEND_API_KEY')
   const from   = Deno.env.get('RESEND_FROM')

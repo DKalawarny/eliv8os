@@ -27,6 +27,10 @@ const UNSTUCK_FILES = {
 const SECURITY = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
+  // HTTPS only, and the parts of a content policy that cannot break checkout,
+  // sign-in or the Drive picker. A full script policy is still not set.
+  'Strict-Transport-Security': 'max-age=31536000',
+  'Content-Security-Policy': "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), geolocation=(), microphone=(self), payment=(self "https://js.stripe.com" "https://checkout.stripe.com")',
 }

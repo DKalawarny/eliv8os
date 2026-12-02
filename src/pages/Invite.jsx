@@ -1,3 +1,4 @@
+import { captchaToken } from '../lib/captcha'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -82,7 +83,7 @@ export default function Invite() {
   async function handleSignIn(e) {
     e.preventDefault()
     setAuthBusy(true); setAuthError(null)
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: await captchaToken() } })
     if (error) { setAuthError(error.message); setAuthBusy(false) }
     // session update triggers onAuthStateChange above
   }
@@ -92,7 +93,7 @@ export default function Invite() {
     setAuthBusy(true); setAuthError(null)
     const { error } = await supabase.auth.signUp({
       email, password,
-      options: { data: { full_name: name } },
+      options: { data: { full_name: name }, captchaToken: await captchaToken() },
     })
     if (error) { setAuthError(error.message); setAuthBusy(false) }
     // After sign-up Supabase auto-signs in; bootstrap is skipped for advisors

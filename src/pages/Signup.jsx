@@ -1,3 +1,4 @@
+import { captchaToken } from '../lib/captcha'
 import { useState } from 'react'
 import { trackSiteEvent } from '../lib/siteEvents'
 import { Link, useNavigate } from 'react-router-dom'
@@ -47,7 +48,7 @@ export default function Signup() {
     // and keeps this timestamp, which is the moment they actually agreed.
     parkPendingAcceptance()
 
-    const { data, error } = await supabase.auth.signUp({ email, password })
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { captchaToken: await captchaToken() } })
     if (!error) trackSiteEvent('signup_done')
     if (error) {
       setError(error.message)

@@ -24,6 +24,11 @@ Deno.serve(async (req) => {
   const admin = serviceClient()
   let userId: string | null = null
 
+  // Each visit copies a whole company. A crawler on /demo must not make hundreds.
+  const { count } = await admin.from('companies').select('id', { count: 'exact', head: true })
+    .eq('is_demo', true).gte('created_at', new Date(Date.now() - 3600_000).toISOString())
+  if ((count ?? 0) >= 40) return json({ error: 'demo_busy' }, 429)
+
   try {
     const email = `demo+${crypto.randomUUID()}@eliv8os.com`
     const password = crypto.randomUUID() + 'Aa1!'
