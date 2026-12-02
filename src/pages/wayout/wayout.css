@@ -4354,4 +4354,4 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 .wayout .wayout__p2go { color: #1C2719; }
 .wayout .wayout__bridge { border: 2px solid var(--p-line); border-radius: 18px; background: #fff; box-shadow: 0 4px 0 var(--p-line); }
 .wayout .wayout__otherwrap input, .wayout .wayout__otherwrap input:focus, .wayout .wayout__otherwrap input:focus-visible { outline: none; box-shadow: none; border: 0; background: transparent; }
-@media (max-width: 600px) { .wayout__i2find b { padding-right: 18px; } }
+@media (max-width: 600px) { .wayout__i2find h3 { padding-right: 18px; } }
