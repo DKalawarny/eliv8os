@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { trackSiteEvent } from '../lib/siteEvents'
 import { Link, useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { supabase } from '../lib/supabase'
@@ -47,6 +48,7 @@ export default function Signup() {
     parkPendingAcceptance()
 
     const { data, error } = await supabase.auth.signUp({ email, password })
+    if (!error) trackSiteEvent('signup_done')
     if (error) {
       setError(error.message)
     } else if (data.session) {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { trackSiteEvent } from '../lib/siteEvents'
 
 /**
  * /demo — asks the demo-login edge function for a fresh demo session (minted
@@ -14,6 +15,7 @@ export default function DemoEntry() {
 
   useEffect(() => {
     let cancelled = false
+    trackSiteEvent('demo_open')
     ;(async () => {
       try {
         await supabase.auth.signOut().catch(() => {})
@@ -25,12 +27,13 @@ export default function DemoEntry() {
         })
         const body = await res.json().catch(() => ({}))
         if (cancelled) return
-        if (!res.ok || !body.access_token) { setErr('The demo is unavailable right now.'); return }
+        if (!res.ok || !body.access_token) { trackSiteEvent('demo_failed'); setErr('The demo is unavailable right now.'); return }
         const { error } = await supabase.auth.setSession({
           access_token:  body.access_token,
           refresh_token: body.refresh_token,
         })
-        if (error) { setErr(error.message); return }
+        if (error) { trackSiteEvent('demo_failed'); setErr(error.message); return }
+        trackSiteEvent('demo_loaded')
         navigate('/dashboard', { replace: true })
       } catch (e) {
         if (!cancelled) setErr(e.message || 'Something went wrong.')

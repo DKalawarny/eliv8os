@@ -8,6 +8,7 @@ import { parkPendingAcceptance } from '../../lib/terms'
 import { clearDraft, hasHandoff } from '../../lib/wayout/draft'
 import { WAYOUT_BASE, WAYOUT_INTAKE, WAYOUT_NAME_TITLE, WAYOUT_TOTAL_TIME} from '../../lib/wayout/brand'
 import { humanError } from '../../lib/wayout/humanError'
+import { trackSiteEvent } from '../../lib/siteEvents'
 
 /**
  * The way out — its own front door.
@@ -199,6 +200,7 @@ export default function Enter() {
         const { data, error: e1 } = await supabase.auth.signUp({ email, password })
         if (e1) throw e1
         countStep('enter_sent')
+        trackSiteEvent('signup_done')
         if (data.session) navigate(next, { replace: true })
         else setSent(true)                  // confirmation email path
       } else {

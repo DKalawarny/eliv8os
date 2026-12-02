@@ -1,6 +1,7 @@
 import HeroAsk from '../components/marketing/HeroAsk'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { videoTracking } from '../lib/siteEvents'
 import { Helmet } from 'react-helmet-async'
 import PublicHeader from '../components/layout/PublicHeader'
 import {
@@ -196,7 +197,7 @@ function HeroVideo() {
     <div className="relative rounded-2xl overflow-hidden ring-1 ring-white/15 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] bg-black aspect-video">
       {playing ? (
         // autoPlay is fine: it only ever starts from their own press.
-        <video src={VIDEO_SRC} poster={VIDEO_POSTER} controls autoPlay className="w-full h-full" />
+        <video src={VIDEO_SRC} poster={VIDEO_POSTER} controls autoPlay className="w-full h-full" {...videoTracking('eliv8-walkthrough')} />
       ) : (
         <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 w-full h-full" aria-label="Play the video, 2 minutes 43 seconds">
           <img src={VIDEO_POSTER} alt="Solomon, the advisor in Eliv8 OS, answering an owner" width="1600" height="900" className="w-full h-full object-cover" />

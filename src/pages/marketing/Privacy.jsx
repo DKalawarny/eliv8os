@@ -130,6 +130,13 @@ export default function Privacy() {
             and basic preferences. We do not use third-party advertising cookies,
             tracking pixels, or sell data to data brokers.
           </p>
+          <p>
+            We count visits to our public pages ourselves: which page was
+            opened, whether the video was played and how far, the site that sent
+            you (for example google.com), and whether it was a phone. No cookie,
+            no name, nothing that could pick you out, and it never leaves our
+            own database.
+          </p>
         </Sec>
 
         <Sec title="6. Data location">
