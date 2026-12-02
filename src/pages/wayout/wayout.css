@@ -3264,7 +3264,7 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 .wayout__legalsec { margin-top: 26px; }
 .wayout__legalkey { margin: 20px 0 6px; padding: 16px 20px; border-radius: 12px; background: var(--tint); }
 .wayout__legalkey p { margin: 0 0 6px; }
-.wayout__legal a { color: var(--green); }
+.wayout__legal a:not(.wayout__btn) { color: var(--green); }
 
 /* Situation pages: the question is the H1, sized as the old H2 was. */
 .wayout .wayout__pageh1 { font-size: clamp(28px, 4.2vw, 40px); line-height: 1.12; letter-spacing: -0.02em; margin: 6px 0 0; }
