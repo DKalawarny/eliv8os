@@ -28,7 +28,7 @@
   /* The path look everywhere (2 Dec 2026). --green is the TEXT green: 5.3:1 on paper. */
   --green: #117A38;
   --sun:   #FFB020;
-  --p-green: #1DB45A; --p-green-d: #13893F; --p-green-soft: #DDF6E5;
+  --p-green: #17994B; --p-green-d: #0F7036; --p-green-soft: #DDF6E5;
   --p-amber: #FFB020; --p-amber-d: #D98500;
   --p-coral: #FF6B4A; --p-coral-d: #D94A2C;
   --p-sky: #2E9BF0;   --p-sky-d: #1C74BA;
@@ -3569,7 +3569,7 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
    it carries its own copy of the tokens it uses and the product's font. */
 .wayout__pportal { --ink: #23301F; font-family: Figtree, system-ui, sans-serif; color: var(--ink); }
 .wayout__path, .wayout__pportal {
-  --p-green: #1DB45A; --p-green-d: #13893F; --p-green-soft: #DDF6E5;
+  --p-green: #17994B; --p-green-d: #0F7036; --p-green-soft: #DDF6E5;
   --p-amber: #FFB020; --p-amber-d: #D98500;
   --p-coral: #FF6B4A; --p-coral-d: #D94A2C;
   --p-sky: #2E9BF0;   --p-sky-d: #1C74BA;
@@ -3766,7 +3766,7 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
    One question per screen, like the path (Daniel: "the intake is super messy",
    "taking a bit from Duolingo"). Same bright tokens as the path. */
 .wayout__q2, .wayout__q2portal {
-  --p-green: #1DB45A; --p-green-d: #13893F; --p-green-soft: #DDF6E5; --p-amber: #FFB020; --p-amber-d: #D98500;
+  --p-green: #17994B; --p-green-d: #0F7036; --p-green-soft: #DDF6E5; --p-amber: #FFB020; --p-amber-d: #D98500;
   --p-sky: #2E9BF0; --p-sky-d: #1C74BA; --p-line: #E8E0CC; --p-muted: #5E6A57;
 }
 .wayout__q2 { max-width: 640px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; min-height: min(720px, 80vh); }
@@ -3883,7 +3883,7 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
    Daniel approved the mock-up ("look good yes"). Same bright tokens as the
    questions and the path; each move keeps its path colour (amber, coral, sky). */
 .wayout__plan2, .wayout__ov, .wayout__inv2, .wayout__i2welcome {
-  --p-green: #1DB45A; --p-green-d: #13893F; --p-green-soft: #DDF6E5; --p-amber: #FFB020; --p-amber-d: #D98500;
+  --p-green: #17994B; --p-green-d: #0F7036; --p-green-soft: #DDF6E5; --p-amber: #FFB020; --p-amber-d: #D98500;
   --p-coral: #FF6B4A; --p-coral-d: #D94A2C; --p-sky: #2E9BF0; --p-sky-d: #1C74BA; --p-line: #E8E0CC; --p-muted: #5E6A57;
   max-width: 1040px; margin: 0 auto;
 }
@@ -4176,7 +4176,7 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
    section". Same tokens, borders and pressed-edge shadows as .wayout__path and
    .wayout__q2, so the six taps, the questions and the path read as one thing. */
 .wayout__ask2--calm, .wayout__verdict {
-  --p-green: #1DB45A; --p-green-d: #13893F; --p-green-soft: #DDF6E5; --p-amber: #FFB020; --p-amber-d: #D98500;
+  --p-green: #17994B; --p-green-d: #0F7036; --p-green-soft: #DDF6E5; --p-amber: #FFB020; --p-amber-d: #D98500;
   --p-sky: #2E9BF0; --p-sky-d: #1C74BA; --p-line: #E8E0CC; --p-muted: #5E6A57;
 }
 .wayout__ask2--calm .wayout__prog, .wayout__verdict .wayout__prog { height: 16px; background: #F1EBDD; }
@@ -4267,7 +4267,7 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 @media (max-width: 600px) { .wayout .wayout__verdict > .wayout__btn { width: 100%; } }
 
 /* Change an answer: cards, in the plan's own look (1 Dec 2026). */
-.wayout__fix { --p-green: #1DB45A; --p-green-d: #13893F; --p-green-soft: #DDF6E5; --p-line: #E8E0CC; --p-muted: #5E6A57; }
+.wayout__fix { --p-green: #17994B; --p-green-d: #0F7036; --p-green-soft: #DDF6E5; --p-line: #E8E0CC; --p-muted: #5E6A57; }
 .wayout__fixopen, .wayout__fixchange { border: 2px solid var(--p-line); background: #fff; border-radius: 999px; font: inherit; font-weight: 800; color: var(--ink); box-shadow: 0 3px 0 var(--p-line); cursor: pointer; }
 .wayout__fixopen { padding: 11px 18px; font-size: 15px; }
 .wayout__fixchange { flex: none; padding: 8px 14px; font-size: 14px; }
