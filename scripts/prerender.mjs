@@ -187,7 +187,7 @@ async function main() {
     if (executablePath) console.log(`[prerender] Chrome: ${executablePath}`)
     try {
       browser = await puppeteer.launch({
-        headless: 'new',
+        headless: 'shell',
         ...(executablePath ? { executablePath } : {}),
         args: [
           '--no-sandbox', '--disable-setuid-sandbox',

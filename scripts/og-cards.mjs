@@ -73,7 +73,7 @@ const pick = sample ? [...jobs.slice(0, 3), ...jobs.filter(j => j.file.startsWit
 
 fs.mkdirSync(path.join(OUT, 'stuck'), { recursive: true })
 fs.mkdirSync(path.join(OUT, 'answers'), { recursive: true })
-const b = await puppeteer.launch({ headless: 'new' })
+const b = await puppeteer.launch({ headless: 'shell' })
 const p = await b.newPage()
 // 1x on purpose: every app that shows a preview downscales it anyway.
 await p.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 })
