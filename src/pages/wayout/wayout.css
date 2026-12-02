@@ -2150,8 +2150,8 @@ h1.wayout__heroline {
 
 .wayout__ask2 { display: flex; flex-direction: column; min-height: min(660px, 76vh); }
 
-/* ⭐ The free check: one question in a readable column, not the full page width. */
-.wayout__ask2--calm { width: 100%; max-width: 760px; margin-inline: auto; }
+/* ⭐ The free check: a readable column, with the plan card beside it. */
+.wayout__ask2--calm { width: 100%; max-width: 1080px; margin-inline: auto; }
 
 .wayout__prog {
   height: 5px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 30px;
@@ -2278,49 +2278,66 @@ h1.wayout__heroline {
 .wayout__soempty { font-size: 13px; color: var(--label); }
 
 /* ── The plan, filling in while they answer ─────────────────────────────── */
+/* A raised card with the answers as ticked steps on a trail. No pills: an answer
+   that looks like a button asks to be pressed (Daniel, 1 Dec: "distracting"). */
 .wayout__sheet {
-  margin-top: 22px; border: 1px solid var(--line); border-radius: 16px;
-  background: var(--paper); padding: 18px 20px;
-  display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px;
+  margin-top: 22px; border-radius: 22px; background: #fff; overflow: hidden;
+  border: 1px solid #E9E2CE;
+  box-shadow: 0 1px 0 #fff inset, 0 3px 0 #E4DCC6, 0 24px 44px -22px rgba(35, 48, 31, .38);
 }
 .wayout__sheeth {
-  font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--label); margin: 0 0 12px;
+  display: none; margin: 0; padding: 15px 22px; font-size: 14px; font-weight: 800;
+  color: #fff; background: linear-gradient(135deg, #2F7D4F, #236340);
 }
-.wayout__sheetrow { margin-bottom: 12px; }
-.wayout__sheetrow:last-child { margin-bottom: 0; }
-.wayout__sheetrow em {
-  display: block; font-style: normal; font-size: 12px; font-weight: 700;
-  color: var(--soft); margin-bottom: 6px;
+.wayout__sheetbar {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 12px 18px;
+  border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer;
 }
-.wayout__sheetrow > span { display: flex; flex-wrap: wrap; gap: 7px; }
-.wayout__sheetrow p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink); }
-.wayout__sheetrow p.is-hand {
-  font-family: Caveat, ui-rounded, cursive; font-size: 24px; line-height: 1.15;
+.wayout__sheetbar:focus-visible { outline: 3px solid var(--green); outline-offset: -3px; border-radius: 22px; }
+.wayout__sheetbar b { flex: none; font-size: 14px; color: var(--green); }
+.wayout__sheetbar span {
+  flex: 1; min-width: 0; font-size: 14px; color: var(--soft);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.wayout__sheetmoves { border-left: 1px dashed var(--line); padding-left: 22px; }
-.wayout__sheetmove { display: flex; align-items: center; gap: 11px; margin-bottom: 11px; }
-.wayout__sheetmove b {
-  flex: none; width: 26px; height: 26px; border-radius: 50%;
-  border: 1.5px dashed #C9C2AC; color: var(--label);
-  font-size: 13px; display: grid; place-items: center;
+.wayout__sheetbar i {
+  flex: none; width: 9px; height: 9px; margin-top: -4px;
+  border: solid var(--label); border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
-.wayout__sheetmove > span { flex: 1; min-width: 0; }
-.wayout__sheetmove s {
-  display: block; text-decoration: none; font-size: 13px; font-weight: 700;
-  color: var(--label); margin-bottom: 5px;
+.wayout__sheet.is-open .wayout__sheetbar i { transform: rotate(225deg); margin-top: 4px; }
+.wayout__sheetbody { display: none; padding: 20px 22px; }
+.wayout__sheet.is-open .wayout__sheetbody { display: block; padding-top: 8px; }
+.wayout__trail { list-style: none; margin: 0; padding: 0; }
+.wayout__trailrow { position: relative; padding: 0 0 18px 36px; animation: wayoutRise .45s cubic-bezier(.22, 1, .36, 1) both; }
+.wayout__trailrow::before {
+  content: ''; position: absolute; left: 10px; top: 4px; bottom: -4px; width: 3px;
+  border-radius: 3px; background: #CFE3D6;
 }
-.wayout__sheetmove i {
-  display: block; height: 9px; border-radius: 999px; background: var(--tint);
+.wayout__trailrow::after {
+  content: '✓'; position: absolute; left: 0; top: 1px; width: 23px; height: 23px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff;
+  background: var(--green); box-shadow: 0 2px 0 #1F5A39;
 }
-.wayout__sheetfine { margin: 4px 0 0; font-size: 13px; color: var(--label); }
-@media (max-width: 760px) {
-  .wayout__sheet { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
-  .wayout__sheetmoves {
-    border-left: 0; padding-left: 0;
-    border-top: 1px dashed var(--line); padding-top: 16px;
-  }
+.wayout__trailrow:last-child::before { display: none; }
+.wayout__trailrow em { display: block; font-style: normal; font-size: 13px; color: var(--soft); }
+.wayout__trailrow p { margin: 1px 0 0; font-size: 15px; line-height: 1.35; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.wayout__trailrow p.is-hand { font-family: Caveat, ui-rounded, cursive; font-size: 24px; line-height: 1.15; }
+.wayout__soempty { margin: 0 0 16px; }
+.wayout__sheetmoves { margin: 0 -22px -20px; padding: 16px 22px 18px; background: #FFF6E2; border-top: 1px solid #F3E3BC; }
+.wayout__sheetnext { margin: 0 0 12px; font-size: 14px; font-weight: 800; color: var(--ink); }
+.wayout__stones { position: relative; display: flex; justify-content: space-between; max-width: 210px; }
+.wayout__stones::before { content: ''; position: absolute; left: 20px; right: 20px; top: 17px; border-top: 3px dotted #E8C77C; }
+.wayout__stones b {
+  position: relative; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 15px; color: var(--sun-ink); background: #fff; border: 2px solid var(--sun); box-shadow: 0 3px 0 #EBCB86;
 }
+.wayout__sheetfine { margin: 14px 0 0; font-size: 13px; color: var(--soft); }
+/* Small screens: the folded line sits under the progress bar, above the question. */
+@media (max-width: 1099px) {
+  .wayout__ask2--sheet > .wayout__prog { order: -2; margin-bottom: 16px; }
+  .wayout__ask2--sheet > .wayout__sheet { order: -1; margin: 0 0 22px; }
+  .wayout__ask2--sheet .wayout__sheetbar { min-height: 46px; padding-block: 9px; }
+}
+@media (prefers-reduced-motion: reduce) { .wayout__trailrow { animation: none; } }
 
 /* ⭐ On the question screens there is a tall column of fields and, on a wide
    window, nothing beside it, so the sheet rides alongside and stays in view.
@@ -2338,12 +2355,9 @@ h1.wayout__heroline {
   .wayout__ask2--sheet > .wayout__sheet {
     grid-column: 2; grid-row: 2 / span 2;
     position: sticky; top: 24px; margin-top: 0;
-    grid-template-columns: 1fr; gap: 16px;
   }
-  .wayout__ask2--sheet > .wayout__sheet .wayout__sheetmoves {
-    border-left: 0; padding-left: 0;
-    border-top: 1px dashed var(--line); padding-top: 16px;
-  }
+  .wayout__sheet .wayout__sheeth, .wayout__sheet .wayout__sheetbody { display: block; }
+  .wayout__sheet .wayout__sheetbar { display: none; }
 }
 
 /* ── The four, held in view ─────────────────────────────────────────────── */

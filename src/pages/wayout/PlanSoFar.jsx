@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 /**
  * ⭐⭐ THE PLAN, FILLING IN WHILE THEY ANSWER.
  *
@@ -18,37 +20,34 @@
  * them (Daniel: "the money should populate after so people don't get turned
  * off"), and it shows what comes in and what goes out, never a judgement on it.
  */
-const SLOTS = ['First move', 'Second move', 'Third move']
-
 export default function PlanSoFar({ rows = [], empty = 'Your answers show here as you go.' }) {
+  // Small screens only: folded to one line so the question keeps the screen.
+  const [open, setOpen] = useState(false)
   const filled = rows.filter(r => (r.text && r.text.trim()) || (r.items && r.items.length))
+  const last = filled[filled.length - 1]
   return (
-    <aside className="wayout__sheet" aria-label="Your plan so far">
-      <div className="wayout__sheetrows">
-        <p className="wayout__sheeth">Your plan so far</p>
+    <aside className={`wayout__sheet${open ? ' is-open' : ''}`} aria-label="Your plan so far">
+      <p className="wayout__sheeth">Your plan so far</p>
+      <button type="button" className="wayout__sheetbar" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <b>Your plan so far</b>
+        <span>{last ? (last.text || last.items.join(', ')) : empty}</span>
+        <i aria-hidden="true" />
+      </button>
+      <div className="wayout__sheetbody">
         {filled.length === 0 && <p className="wayout__soempty">{empty}</p>}
-        {filled.map(r => (
-          <div className="wayout__sheetrow" key={r.label}>
-            <em>{r.label}</em>
-            {r.text
-              ? <p className={r.hand ? 'is-hand' : undefined}>{r.text}</p>
-              : (
-                <span>
-                  {r.items.map((t, i) => <span className="wayout__tok" key={`${t}-${i}`}>{t}</span>)}
-                </span>
-              )}
-          </div>
-        ))}
-      </div>
-      <div className="wayout__sheetmoves">
-        <p className="wayout__sheeth">Your three moves</p>
-        {SLOTS.map((s, i) => (
-          <div className="wayout__sheetmove" key={s}>
-            <b>{i + 1}</b>
-            <span><s>{s}</s><i /></span>
-          </div>
-        ))}
-        <p className="wayout__sheetfine">Built from your answers when you finish.</p>
+        <ol className="wayout__trail">
+          {filled.map(r => (
+            <li className="wayout__trailrow" key={r.label}>
+              <em>{r.label}</em>
+              <p className={r.hand ? 'is-hand' : undefined}>{r.text || r.items.join(', ')}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="wayout__sheetmoves">
+          <p className="wayout__sheetnext">Your three moves</p>
+          <div className="wayout__stones" aria-hidden="true"><b>1</b><b>2</b><b>3</b></div>
+          <p className="wayout__sheetfine">Built from your answers when you finish.</p>
+        </div>
       </div>
     </aside>
   )

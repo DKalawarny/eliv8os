@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import WayoutShell from './WayoutShell'
 import { supabase } from '../../lib/supabase'
 import { loadDraft, saveDraft } from '../../lib/wayout/draft'
+import PlanSoFar from './PlanSoFar'
 import { DIAGNOSTIC_OPENING, DIAGNOSTIC_QUESTIONS, PATHS, choosePath, whyNot, pathCopy } from '../../content/wayoutDiagnostic'
 import { WAYOUT_HOME, WAYOUT_INTAKE, timeLine } from '../../lib/wayout/brand'
 import { tidyQuote } from '../../lib/wayout/tidyQuote'
@@ -85,6 +86,24 @@ export default function Diagnostic() {
   const [otherLen, setOtherLen]   = useState(0)
 
   const q = DIAGNOSTIC_QUESTIONS[step]
+
+  /**
+   * ⭐⭐ WHAT THEY HAVE SAID SO FAR, in their own labels, grouped under the rows
+   * the plan sheet keeps. Only questions already ANSWERED: showing the current
+   * one would make the sheet jump as they tap, and the point of it is that it
+   * only ever grows.
+   * ⚠️ The money tap and the country are left out on purpose: money shows on
+   * the sheet later, as their own figures, and a country is not part of a plan.
+   */
+  const SHEET_ROWS = { goalType: 'What you want', horizon: 'How soon', immovable: 'What stays put', asset: 'What you have to work with' }
+  const sheet = DIAGNOSTIC_QUESTIONS.slice(0, Math.max(step, 0)).filter(past => SHEET_ROWS[past.key]).map(past => {
+    const v = answers[past.key]
+    const labels = (Array.isArray(v) ? v : v ? [v] : [])
+      .map(k => past.options.find(o => o.key === k)?.label)
+      .filter(Boolean)
+    const own = answers[`${past.key}Other`]
+    return { label: SHEET_ROWS[past.key], items: own ? [...labels, own] : labels }
+  })
 
   /** Record and land. Split out so the note step can call it too. */
   function finish(all) {
@@ -254,7 +273,7 @@ export default function Diagnostic() {
           wanting two questions side by side, and this does not do that — it is
           one question, given room. Daniel, seeing the 570px card in a 1400px
           window: "this is too small by a bit." */}
-      <div className="wayout__ask2 wayout__ask2--calm">
+      <div className="wayout__ask2 wayout__ask2--sheet wayout__ask2--calm">
 
         {/* ⭐ The bar is the spine. It is the one element that says "you are
             moving" on every screen, and it animates on every change — which is
@@ -357,10 +376,12 @@ export default function Diagnostic() {
           )}
         </div>
 
-        {/* ⭐ ONE QUESTION AND ITS ANSWERS, nothing else. The plan sheet and the
-            "Still on the table" cards sat here until 1 Dec 2026: Daniel, "a bit
-            too much going on here, it's messy and distracting". The plan sheet
-            begins in the longer questions; the four paths show on the result. */}
+        {/* ⭐⭐ THE PLAN, beside the question, not competing with it. Daniel, 1 Dec
+            2026: he likes the concept, it was "just flat and distracting". The
+            "Still on the table" cards are gone from here; the four paths show
+            on the result. */}
+        <PlanSoFar rows={sheet} empty="Your answers will land here." />
+
         {/* ⚠️ ON STEP 0 THERE IS NOWHERE BACK INSIDE THIS PAGE any more, so the
             arrow leaves it. Left as a button that steps to -1 it would render a
             screen that no longer exists. */}
