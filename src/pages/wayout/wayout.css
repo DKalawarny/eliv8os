@@ -4163,3 +4163,65 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 .wayout__mvask .wayout__ppicks { display: grid; gap: 10px; margin-bottom: 4px; }
 .wayout__mvask .wayout__pacts { margin-top: 18px; }
 .wayout__mvask .wayout__pworking { padding: 60px 0; }
+
+/* ── The free check, in the path's own style ────────────────────────────────
+   Daniel, 1 Dec 2026: "make sure the design is congruent like the steps
+   section". Same tokens, borders and pressed-edge shadows as .wayout__path and
+   .wayout__q2, so the six taps, the questions and the path read as one thing. */
+.wayout__ask2--calm, .wayout__verdict {
+  --p-green: #1DB45A; --p-green-d: #13893F; --p-green-soft: #DDF6E5; --p-amber: #FFB020; --p-amber-d: #D98500;
+  --p-sky: #2E9BF0; --p-sky-d: #1C74BA; --p-line: #E8E0CC; --p-muted: #5E6A57;
+}
+.wayout__ask2--calm .wayout__prog, .wayout__verdict .wayout__prog { height: 16px; background: #F1EBDD; }
+.wayout__ask2--calm .wayout__prog b, .wayout__verdict .wayout__prog b {
+  background: linear-gradient(90deg, var(--p-green), #5ED38A);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .12), inset 0 3px 0 rgba(255, 255, 255, .35);
+}
+.wayout__ask2--calm .wayout__kicker { font-weight: 900; color: var(--p-sky-d); }
+.wayout .wayout__ask2--calm h1.wayout__bigq { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.12; letter-spacing: -.02em; font-weight: 900; max-width: 22ch; }
+.wayout__ask2--calm .wayout__hint { color: var(--p-muted); font-weight: 600; }
+.wayout__ask2--calm .wayout__chips { gap: 10px; }
+.wayout__ask2--calm .wayout__chip {
+  border: 2px solid var(--p-line); padding: 11px 18px; font-weight: 800; box-shadow: 0 3px 0 var(--p-line);
+}
+.wayout__ask2--calm .wayout__chip:hover { border-color: var(--p-green); color: var(--ink); background: #fff; }
+.wayout__ask2--calm .wayout__chip:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--p-line); }
+.wayout__ask2--calm .wayout__chip--on, .wayout__ask2--calm .wayout__chip--on:hover {
+  border-color: var(--p-green); background: var(--p-green); color: #fff; box-shadow: 0 3px 0 var(--p-green-d);
+}
+.wayout__ask2--calm .wayout__otherwrap { border-color: var(--p-sky); background: #fff; }
+.wayout__ask2--calm .wayout__nav { border-top: 0; }
+.wayout__ask2--calm .wayout__back { border: 2px solid var(--p-line); background: #fff; box-shadow: 0 3px 0 var(--p-line); color: var(--ink); }
+.wayout__ask2--calm .wayout__btn, .wayout__verdict .wayout__btn {
+  border: 0; border-radius: 16px; font-weight: 900; background: var(--p-green); color: #fff; box-shadow: 0 5px 0 var(--p-green-d);
+}
+.wayout__ask2--calm .wayout__btn:active, .wayout__verdict .wayout__btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--p-green-d); }
+.wayout__ask2--calm .wayout__btn[disabled] { background: #F3EEE3; color: var(--p-muted); box-shadow: 0 5px 0 #E3DBC9; }
+
+/* The plan card: the path's white card, its green nodes, its amber ones. */
+.wayout__ask2--calm .wayout__sheet { border: 2px solid var(--p-line); border-radius: 20px; box-shadow: 0 5px 0 var(--p-line); }
+.wayout__ask2--calm .wayout__sheeth { background: var(--p-green-soft); color: var(--ink); font-weight: 900; font-size: 16px; }
+.wayout__ask2--calm .wayout__sheetbar b { color: var(--p-green-d); font-weight: 900; }
+.wayout__ask2--calm .wayout__sheetbar span { font-weight: 700; color: var(--p-muted); }
+.wayout__ask2--calm .wayout__trailrow { padding-left: 42px; }
+.wayout__ask2--calm .wayout__trailrow::before { left: 12px; width: 5px; background: var(--p-green); }
+.wayout__ask2--calm .wayout__trailrow::after { width: 28px; height: 28px; font-size: 14px; background: var(--p-green); box-shadow: 0 3px 0 var(--p-green-d); }
+.wayout__ask2--calm .wayout__trailrow em { font-weight: 700; color: var(--p-muted); }
+.wayout__ask2--calm .wayout__trailrow p:not(.is-hand) { font-weight: 900; font-size: 16px; }
+.wayout__ask2--calm .wayout__sheetmoves { background: none; border-top: 2px dashed #F1EBDD; }
+.wayout__ask2--calm .wayout__sheetnext { font-weight: 900; }
+.wayout__ask2--calm .wayout__stones::before { top: 20px; border-top: 5px dotted #E3D9C2; }
+.wayout__ask2--calm .wayout__stones b {
+  width: 44px; height: 44px; font-size: 17px; font-weight: 900; color: #8A5A06; border: 4px solid var(--p-amber); box-shadow: 0 5px 0 var(--p-amber-d);
+}
+.wayout__ask2--calm .wayout__sheetfine { margin-top: 18px; font-weight: 600; color: var(--p-muted); }
+/* The result, same style. */
+.wayout__verdict { width: 100%; max-width: 1080px; margin-inline: auto; }
+.wayout__verdict .wayout__kicker { font-weight: 900; color: var(--p-sky-d); }
+.wayout .wayout__verdict h1.wayout__bigq { font-weight: 900; }
+.wayout__verdict .wayout__p { border: 2px solid var(--p-line); border-radius: 16px; background: #fff; box-shadow: 0 4px 0 var(--p-line); }
+.wayout__verdict .wayout__p b { font-weight: 900; font-size: 15px; }
+.wayout__verdict .wayout__p.is-out { box-shadow: none; }
+.wayout__verdict .wayout__p.is-win { border-color: var(--p-green); background: var(--p-green-soft); box-shadow: 0 4px 0 var(--p-green); transform: none; }
+.wayout__verdict .wayout__p.is-win b, .wayout__verdict .wayout__ptag { color: #0E6B31; }
+.wayout__verdict .wayout__p.is-win s { color: var(--ink); }
