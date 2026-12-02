@@ -1303,7 +1303,19 @@ export function noTuesday(text) {
  */
 /** Everything AI-written passes through this before a person reads it. */
 export function forReaders(text) {
-  return plainDashes(noTuesday(text))
+  return plainGate(plainDashes(noTuesday(text)))
+}
+
+/**
+ * "Gate" is our word for what finishes a move. A live plan read "Once move one's
+ * gate is met" (2 Dec 2026). Only our own uses change: a real garden gate stays.
+ */
+export function plainGate(text) {
+  if (typeof text !== 'string') return text
+  const n = '(one|two|three|[123])'
+  return text
+    .replace(new RegExp(`\\b(move) ${n}['’]s gate (?:is|has been) (?:met|passed|cleared|done|true)`, 'gi'), '$1 $2 is done')
+    .replace(new RegExp(`\\b(g)ate ${n} (?:is|has been) (?:met|passed|cleared|done|true)`, 'gi'), (m, g, k) => `${g === 'G' ? 'Move' : 'move'} ${k} is done`)
 }
 
 /**

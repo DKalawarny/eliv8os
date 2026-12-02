@@ -1243,7 +1243,7 @@ export function Map({
                         <span className="wayout__p2look">Look back <i aria-hidden="true">▾</i></span>
                       </summary>
                       <div className="wayout__p2againin">
-                        {m.when && <p className="wayout__p2when">{m.when}</p>}
+                        {m.when && <p className="wayout__p2when">{forReaders(m.when)}</p>}
                         {full && <p className="wayout__p2detail">{full}</p>}
                         {m.gate && (
                           <div className="wayout__p2gate"><b>What finished looked like</b><span>{m.gate}</span></div>
@@ -1263,7 +1263,7 @@ export function Map({
                 <article key={order} className={`wayout__p2move is-m${order}${isDone ? ' is-done' : ''}`}>
                   {isHere && ticked.size > 0 && <span className="wayout__p2here">You are here</span>}
                   <span className="wayout__p2num">{isDone ? '✓' : order}</span>
-                  {m.when && <p className="wayout__p2when">{m.when}</p>}
+                  {m.when && <p className="wayout__p2when">{forReaders(m.when)}</p>}
                   <h3>{m.title}</h3>
                   <p className="wayout__p2detail">
                     {openMove === order ? full : short}
