@@ -183,9 +183,6 @@ export default function IntegrationsSection() {
                 {integration?.last_synced_at
                   ? <> · last synced {formatRelative(integration.last_synced_at)}</>
                   : <> · not synced yet</>}
-                {integration?.realm_id && (
-                  <> · realm <code className="text-[11px]">{integration.realm_id}</code></>
-                )}
               </div>
             )}
 

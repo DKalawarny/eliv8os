@@ -26,6 +26,16 @@ const OAUTH_REVOKE_URL    = 'https://developer.api.intuit.com/v2/oauth2/tokens/r
 // authorising user's identity (we don't right now; we track our own user).
 export const QBO_SCOPE = 'com.intuit.quickbooks.accounting'
 
+/**
+ * Intuit's support team traces a failed call by the `intuit_tid` response
+ * header. Every error we raise carries it, so it lands in the function logs
+ * and in integrations.last_sync_error, ready to quote in a support ticket.
+ */
+function tid(res: Response): string {
+  const t = res.headers.get('intuit_tid')
+  return t ? ` (intuit_tid ${t})` : ''
+}
+
 function apiBase(): string {
   const env = (Deno.env.get('QBO_ENVIRONMENT') || 'sandbox').toLowerCase()
   return env === 'production'
@@ -92,7 +102,7 @@ export async function exchangeCodeForTokens(code: string): Promise<TokenResponse
   })
 
   if (!res.ok) {
-    throw new Error(`qbo token exchange failed: ${res.status} ${await res.text()}`)
+    throw new Error(`qbo token exchange failed: ${res.status}${tid(res)} ${await res.text()}`)
   }
   return await res.json() as TokenResponse
 }
@@ -120,7 +130,7 @@ export async function refreshAccessToken(refreshToken: string): Promise<TokenRes
   })
 
   if (!res.ok) {
-    throw new Error(`qbo token refresh failed: ${res.status} ${await res.text()}`)
+    throw new Error(`qbo token refresh failed: ${res.status}${tid(res)} ${await res.text()}`)
   }
   return await res.json() as TokenResponse
 }
@@ -141,7 +151,7 @@ export async function revokeToken(token: string): Promise<void> {
     body: JSON.stringify({ token }),
   })
   if (!res.ok) {
-    throw new Error(`qbo revoke failed: ${res.status} ${await res.text()}`)
+    throw new Error(`qbo revoke failed: ${res.status}${tid(res)} ${await res.text()}`)
   }
 }
 
@@ -176,7 +186,7 @@ export async function fetchReport(
   })
 
   if (!res.ok) {
-    throw new Error(`qbo ${reportName} fetch failed: ${res.status} ${await res.text()}`)
+    throw new Error(`qbo ${reportName} fetch failed: ${res.status}${tid(res)} ${await res.text()}`)
   }
   return await res.json() as Record<string, unknown>
 }

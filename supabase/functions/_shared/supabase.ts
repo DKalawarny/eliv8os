@@ -43,6 +43,19 @@ export interface AuthedUser {
  * the Supabase JS client puts the user's JWT on the Authorization header
  * automatically for functions.invoke() calls.
  */
+/** True when this user has two-step on but this token did not pass the code. */
+export function missingTwoStep(user: { factors?: Array<{ status?: string }> }, token: string): boolean {
+  const has = (user.factors ?? []).some(f => f.status === 'verified')
+  return has && jwtAal(token) !== 'aal2'
+}
+
+function jwtAal(token: string): string {
+  try {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    return (JSON.parse(atob(part.padEnd(part.length + (4 - part.length % 4) % 4, '='))).aal as string) ?? ''
+  } catch { return '' }
+}
+
 export async function authedUser(req: Request): Promise<AuthedUser> {
   const auth = req.headers.get('Authorization') ?? ''
   const token = auth.startsWith('Bearer ') ? auth.slice(7) : ''
@@ -53,6 +66,14 @@ export async function authedUser(req: Request): Promise<AuthedUser> {
   const { data: userRes, error: userErr } = await admin.auth.getUser(token)
   if (userErr || !userRes?.user) {
     throw new Error(`auth: invalid token (${userErr?.message ?? 'no user'})`)
+  }
+
+  // Two-step sign-in (migration 107): someone who has turned it on must have
+  // passed the code check in THIS session. The database refuses their
+  // password-only token already; this closes the same door for server
+  // functions, which read with the service role and would otherwise not ask.
+  if (missingTwoStep(userRes.user, token)) {
+    throw new Error('auth: two-step code required')
   }
 
   const { data: profile, error: pErr } = await admin

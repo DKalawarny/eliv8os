@@ -103,7 +103,7 @@ export async function fetchIntegration(companyId, provider = 'quickbooks') {
   if (!companyId) return null
   const { data, error } = await supabase
     .from('integrations')
-    .select('id, provider, status, realm_id, connected_at, last_synced_at, last_sync_error')
+    .select('id, provider, status, connected_at, last_synced_at, last_sync_error')
     .eq('company_id', companyId)
     .eq('provider',   provider)
     .maybeSingle()
