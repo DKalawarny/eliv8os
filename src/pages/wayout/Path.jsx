@@ -90,9 +90,12 @@ export default function Path() {
 
   if (error && !path) {
     return (
-      <WayoutShell title="Your path">
+      <WayoutShell title="Your path" wide>
+        <div className="wayout__page">
+        <h1>Your path did not load.</h1>
         <p className="wayout__lead">{error}</p>
-        <Link className="wayout__btn wayout__btn--sun" to={`${WAYOUT_BASE}/plan`}>Back to the plan</Link>
+        <Link className="wayout__btn wayout__btnauto" style={{ display: 'inline-block' }} to={`${WAYOUT_BASE}/plan`}>Back to the plan</Link>
+        </div>
       </WayoutShell>
     )
   }

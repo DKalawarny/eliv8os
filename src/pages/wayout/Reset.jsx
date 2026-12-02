@@ -102,7 +102,7 @@ export default function Reset() {
                   {show ? 'Hide' : 'Show'}
                 </button>
               </div>
-              <p className="wayout__hint">Eight characters or more.</p>
+              <p className="wayout__hint">{MIN_PASSWORD_LENGTH} characters or more.</p>
               {error && <p className="wayout__error">{error}</p>}
               <button className="wayout__btn" type="submit" disabled={busy}>
                 {busy ? 'One moment…' : 'Save new password'}

@@ -86,20 +86,21 @@ export default function Account() {
 
   return (
     <WayoutShell title="Your data" wide>
+      <div className="wayout__page">
       <p className="wayout__crumb"><Link to={`${WAYOUT_BASE}/plan`}>← Your plan</Link></p>
       <h1 className="wayout__pageh1">Your data</h1>
       <p className="wayout__lead">Everything you have told {WAYOUT_NAME} is yours. Take a copy, or delete it.</p>
 
-      <section className="wayout__legalsec">
-        <h2 className="wayout__situationh">Download a copy</h2>
+      <section className="wayout__panel">
+        <h2>Download a copy</h2>
         <p className="wayout__lead">Your answers, every version of your plan, your walkthroughs and your invite links, in one file.</p>
         <button type="button" className="wayout__btn wayout__btn--quiet wayout__btnauto" onClick={download} disabled={Boolean(busy)}>
           {busy === 'download' ? 'Preparing…' : 'Download my data'}
         </button>
       </section>
 
-      <section className="wayout__legalsec">
-        <h2 className="wayout__situationh">Delete everything</h2>
+      <section className="wayout__panel">
+        <h2>Delete everything</h2>
         <p className="wayout__lead">Your plans, versions, notes, walkthroughs and invite links are deleted for good. This cannot be undone.</p>
         <button type="button" className="wayout__btn wayout__btn--danger wayout__btnauto" onClick={() => setAsking(true)} disabled={Boolean(busy)}>
           {busy === 'delete' ? 'Deleting…' : 'Delete my account'}
@@ -107,6 +108,7 @@ export default function Account() {
       </section>
 
       {err && <p className="wayout__error">{humanError(err)}</p>}
+      </div>
 
       <Confirm
         open={asking}

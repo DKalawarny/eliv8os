@@ -25,8 +25,14 @@
   /* 🔴 #6B7561 measured 4.29:1 on --tint — under 4.5 for the small text it
      sets everywhere. 5.1:1 on tint, 5.7:1 on paper. */
   --soft:  #5F6956;
-  --green: #2F7D4F;
-  --sun:   #FFB43A;
+  /* The path look everywhere (2 Dec 2026). --green is the TEXT green: 5.3:1 on paper. */
+  --green: #117A38;
+  --sun:   #FFB020;
+  --p-green: #1DB45A; --p-green-d: #13893F; --p-green-soft: #DDF6E5;
+  --p-amber: #FFB020; --p-amber-d: #D98500;
+  --p-coral: #FF6B4A; --p-coral-d: #D94A2C;
+  --p-sky: #2E9BF0;   --p-sky-d: #1C74BA;
+  --p-line: #E8E0CC;  --p-muted: #5E6A57;
   /* ⚠️ THE SAME ACCENT, AT A VALUE THAT CAN BE READ. Sun is for FILLS, where the
      contrast is carried by what sits on top. Wherever the accent has to be TEXT
      on paper, it is this one — 4.6:1 on --paper, measured. */
@@ -348,17 +354,23 @@
 .wayout__btn {
   display: block;
   width: 100%;
-  background: var(--green);
+  box-sizing: border-box;
+  background: var(--p-green);
   color: #fff;
   border: 0;
-  border-radius: 999px;
-  padding: 18px;
+  border-radius: 16px;
+  padding: 17px;
   font: inherit;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 900;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
   margin-top: 22px;
+  box-shadow: 0 5px 0 var(--p-green-d);
 }
+.wayout__btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--p-green-d); }
+.wayout__btn:focus-visible { outline: 3px solid var(--p-sky); outline-offset: 3px; }
 /* 🔴🔴 THE DISABLED STATE WAS NOT RENDERING AT ALL, AND THE CAUSE IS A TRAP
    WORTH KNOWING: AN ANIMATION BEATS A DECLARATION.
    This read `opacity: .55` and measured `opacity: 1` on the live page. The
@@ -373,11 +385,10 @@
    transparency. A grey button reads as a step that has not opened; a faded
    green one reads as a green button on a broken page. */
 .wayout__btn:disabled {
-  background: #DED8C7; color: #5F5A4B; cursor: default; box-shadow: none;
+  background: #F3EEE3; color: var(--p-muted); cursor: default; box-shadow: 0 5px 0 #E3DBC9;
 }
-/* The single accent. Only the now-marker, the seen card's border and the map's
-   final button are allowed to use it. */
-.wayout__btn--sun { background: var(--sun); color: var(--ink); }
+/* Amber is for the dark chapter page only; everywhere else the main button is green. */
+.wayout__chapter .wayout__btn--sun { background: var(--p-amber); color: var(--ink); box-shadow: 0 5px 0 var(--p-amber-d); }
 
 /* ⚠️ STICKY, because on the longer screens the way forward scrolled off.
    S1 has nine chips plus a free text and a hint; on a phone the Next button
@@ -522,25 +533,23 @@ div:first-child > .wayout__group { margin-top: 14px; }
    is chosen; making every option loud would remove the one signal that matters,
    which is which ones you have picked. */
 .wayout__chip {
-  border: 1.5px solid #CFC7B0;
+  border: 2px solid var(--p-line);
   background: #fff;
   border-radius: 999px;
-  padding: 13px 26px;
+  padding: 11px 16px;
   font: inherit;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 800;
   color: var(--ink);
   cursor: pointer;
-  box-shadow: 0 2px 0 #DDD5C0, 0 6px 14px -8px rgba(35, 48, 31, .28);
+  box-shadow: 0 3px 0 var(--p-line);
   transition: transform .16s cubic-bezier(.22, 1, .36, 1), box-shadow .16s, border-color .16s, background .16s;
 }
 .wayout__chip:hover {
-  border-color: var(--green);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 0 #CBDFD2, 0 12px 22px -10px rgba(47, 125, 79, .45);
+  border-color: var(--p-green);
 }
 /* ⚠️ The press has to be visible or the raise reads as decoration. */
-.wayout__chip:active { transform: translateY(1px); box-shadow: 0 1px 0 #DDD5C0; }
+.wayout__chip:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--p-line); }
 /* ⚠️ GREEN, NOT SUN. A 3px amber ring around a chip the person had just chosen
    read as a warning on the one control that had gone right — Daniel flagged the
    group as "layout doesn't fit" and this was half of what looked wrong. Sun is
@@ -558,14 +567,13 @@ div:first-child > .wayout__group { margin-top: 14px; }
    screen is showing what you have picked so far, "chosen" has to be the loudest
    thing on it and readable at a glance from across the list. */
 .wayout__chip--on {
-  border-color: var(--green);
-  background: var(--green);
+  border-color: var(--p-green);
+  background: var(--p-green);
   color: #fff;
-  box-shadow: 0 2px 0 #235F3C, 0 8px 18px -8px rgba(47, 125, 79, .55);
+  box-shadow: 0 3px 0 var(--p-green-d);
 }
 .wayout__chip--on:hover {
-  border-color: var(--green);
-  box-shadow: 0 4px 0 #235F3C, 0 14px 24px -10px rgba(47, 125, 79, .6);
+  border-color: var(--p-green-d);
 }
 .wayout__chip--add { border-style: dashed; color: var(--soft); box-shadow: none; }
 
@@ -2883,10 +2891,11 @@ h1.wayout__heroline {
    one below it reads as the next step. */
 .wayout__btn--quiet {
   width: auto; display: inline-block; padding-inline: 34px;
-  background: transparent; color: var(--green);
-  border: 2px solid var(--green);
+  background: #fff; color: var(--ink); border: 2px solid var(--p-line); font-weight: 800;
+  box-shadow: 0 4px 0 var(--p-line);
 }
-.wayout__btn--quiet:hover:not([disabled]) { background: #EDF3EE; }
+.wayout__btn--quiet:active:not(:disabled) { box-shadow: 0 1px 0 var(--p-line); }
+.wayout__btn--quiet:hover:not([disabled]) { border-color: var(--p-green); }
 
 /* ⭐ Confirmation, in place of the control. A button that stays pressable after
    it has succeeded is a button somebody presses again. */
@@ -3070,8 +3079,8 @@ h1.wayout__heroline {
 .wayout__dialogabout { color: var(--soft); }
 .wayout__dialogactions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 18px; }
 .wayout__dialogactions .wayout__threadundo { margin: 0; font-size: 15px; }
-.wayout__btn--danger { background: #A33A2B; color: #fff; }
-.wayout__btn--danger:hover { background: #8A2F22; }
+.wayout__btn--danger { background: #C8412B; color: #fff; box-shadow: 0 5px 0 #8F2A1A; }
+.wayout__btn--danger:active:not(:disabled) { box-shadow: 0 1px 0 #8F2A1A; }
 
 /* The thread's version list: one line per plan, the showing one marked. */
 .wayout__versionlist { list-style: none; margin: 4px 0 18px; padding: 0; display: grid; gap: 6px; }
@@ -3124,8 +3133,6 @@ h1.wayout__heroline {
 .wayout__draftmoved { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--ink); }
 .wayout__draftnote { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--soft); }
 .wayout__draftact .wayout__btn { width: auto; margin: 0; padding: 12px 24px; font-size: 16px; }
-.wayout__btn--quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.wayout__btn--quiet:hover { background: var(--tint); }
 
 /* ⭐⭐ Help me choose — the button, and the comparison it returns. */
 .wayout__choose { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
@@ -3477,13 +3484,13 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
    things: the boxes you type in are outlined here, and the left half carries a
    picture of the plan. */
 .wayout .wayout__enterform .wayout__input {
-  border: 2px solid #D5CEB8; border-radius: 14px; background: #fff;
+  border: 2px solid var(--p-line); border-radius: 14px; background: #fff; box-shadow: 0 3px 0 var(--p-line);
   padding: 13px 16px; margin-bottom: 4px;
 }
 .wayout .wayout__enterform .wayout__input:focus,
 .wayout .wayout__enterform .wayout__input:focus-visible {
-  border-color: var(--green); background: #fff; outline: none;
-  box-shadow: 0 0 0 4px rgba(47, 125, 79, .14);
+  border-color: var(--p-sky); background: #fff; outline: none;
+  box-shadow: 0 3px 0 var(--p-sky-d);
 }
 .wayout__enterform .wayout__pwtoggle { right: 14px; bottom: 8px; }
 .wayout__enterform .wayout__label { display: block; margin: 18px 0 8px; }
@@ -4279,3 +4286,66 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 .wayout__fixgo { border: 0; border-radius: 14px; padding: 13px 20px; font: inherit; font-weight: 900; background: var(--p-green); color: #fff; box-shadow: 0 4px 0 var(--p-green-d); cursor: pointer; }
 .wayout__fixgo:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--p-green-d); }
 .wayout__fixgo:focus-visible { outline: 3px solid #2E9BF0; outline-offset: 2px; }
+
+/* ── One look (2 Dec 2026) ──────────────────────────────────────────────────
+   Daniel: "still think design is not cohesive". Every plain page now sits in
+   one centred column, with the path's cards, titles and buttons. */
+.wayout__page, .wayout .wayout__legal { width: 100%; max-width: 760px; margin-inline: auto; box-sizing: border-box; }
+.wayout .wayout__page > h1, .wayout .wayout__page .wayout__finishedh, .wayout .wayout__legal h1 {
+  font-size: clamp(30px, 4.2vw, 44px); line-height: 1.1; letter-spacing: -.02em; font-weight: 900; margin: 6px 0 14px; max-width: none; text-wrap: balance;
+}
+.wayout__page .wayout__lead, .wayout .wayout__page p { max-width: none; }
+.wayout__page > .wayout__lead { color: var(--p-muted); font-weight: 600; }
+.wayout .wayout__legal > .wayout__fine { text-align: left; margin: 0; }
+.wayout .wayout__legalkey { border: 2px solid var(--p-line); border-radius: 18px; background: #fff; box-shadow: 0 4px 0 var(--p-line); }
+
+.wayout__panel { margin-top: 16px; padding: 20px 22px 22px; border: 2px solid var(--p-line); border-radius: 18px; background: #fff; box-shadow: 0 4px 0 var(--p-line); }
+.wayout .wayout__panel h2 { margin: 0 0 6px; padding: 0; border: 0; font-size: 21px; line-height: 1.25; font-weight: 900; letter-spacing: -.01em; }
+.wayout__panel .wayout__lead { margin: 0; font-size: 16px; }
+.wayout__panel .wayout__btnauto { margin-top: 16px; }
+.wayout__page .wayout__ledger { margin: 16px 0 0; display: grid; gap: 10px; }
+.wayout__page .wayout__ledger li { border: 2px solid var(--p-line); border-radius: 16px; background: #fff; padding: 13px 16px; box-shadow: 0 3px 0 var(--p-line); font-weight: 800; color: var(--ink); }
+.wayout__page .wayout__ledger li span { color: var(--p-muted); }
+.wayout__page .wayout__ledger li.is-done span { color: var(--p-green-d); }
+.wayout__page .wayout__finishedmark { background: var(--p-green); box-shadow: 0 5px 0 var(--p-green-d); }
+.wayout__panel .wayout__chips { gap: 10px; margin-top: 16px; }
+.wayout__panel .wayout__textarea, .wayout__chapter + .wayout__textarea { border: 2px solid var(--p-line); border-radius: 14px; background: #fff; padding: 13px 16px; }
+.wayout__panel .wayout__textarea:focus { border-color: var(--p-sky); background: #fff; }
+
+.wayout__page .wayout__cut { border-top: 0; display: grid; gap: 10px; margin-top: 12px; }
+.wayout__page .wayout__cutrow { border: 2px solid var(--p-line); border-radius: 16px; background: #fff; padding: 14px 16px; box-shadow: 0 3px 0 var(--p-line); box-sizing: border-box; }
+.wayout__page .wayout__cutrow s { color: var(--ink); font-weight: 800; }
+.wayout__page .wayout__cutwhy { margin-top: 0; }
+.wayout__page .wayout__didlist ol { display: grid; gap: 10px; }
+.wayout__page .wayout__didlist li { border: 2px solid var(--p-line); border-radius: 16px; background: #fff; padding: 13px 16px; box-shadow: 0 3px 0 var(--p-line); }
+.wayout .wayout__page .wayout__sectionh { font-size: 21px; font-weight: 900; letter-spacing: -.01em; margin: 0; }
+.wayout__page .wayout__origin { border: 2px solid var(--p-line); border-left: 6px solid var(--p-amber); border-radius: 16px; background: #fff; padding: 16px 20px; margin: 18px 0 0; max-width: none; box-shadow: 0 3px 0 var(--p-line); }
+
+.wayout .wayout__card.wayout__situationcard { border: 2px solid var(--p-line); border-radius: 18px; background: #fff; box-shadow: 0 4px 0 var(--p-line); transition: border-color .15s; }
+.wayout__situationcard::before { display: none; }
+.wayout .wayout__situationcard:hover { transform: none; border-color: var(--p-green); box-shadow: 0 4px 0 var(--p-green-d); }
+.wayout .wayout__situationcard:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--p-green-d); }
+.wayout__situationcard:focus-visible { outline: 3px solid var(--p-sky); outline-offset: 3px; }
+.wayout__situationcard b { color: var(--p-sky-d); letter-spacing: .08em; }
+.wayout .wayout__situationcard h2.wayout__situationcardq { font-weight: 900; font-size: 18px; }
+.wayout .wayout__page .wayout__seen { border: 2px solid var(--p-amber); border-radius: 18px; background: #FFF5DC; box-shadow: 0 4px 0 var(--p-amber-d); max-width: none; }
+.wayout__page .wayout__seen b { margin-top: 0; }
+.wayout__page .wayout__situationbody, .wayout__page .wayout__situationfaq, .wayout__page .wayout__offer { max-width: none; }
+.wayout .wayout__page .wayout__offer:not(.wayout__nextchapter) { border: 2px solid var(--p-green); border-radius: 18px; background: var(--p-green-soft); color: var(--ink); box-shadow: 0 4px 0 var(--p-green); }
+.wayout .wayout__page .wayout__offer h2.wayout__situationh, .wayout .wayout__page .wayout__offer h3 { color: var(--ink); font-weight: 900; }
+.wayout .wayout__page .wayout__offer:not(.wayout__nextchapter) :is(.wayout__offerkick, .wayout__offerlead, .wayout__offerfine) { color: #2F4A37; }
+.wayout .wayout__page .wayout__nextchapter h3 { color: #FFFDF8; }
+.wayout .wayout__why > p.wayout__whygoal { border: 2px solid var(--p-amber); border-radius: 18px; background: #FFF5DC; box-shadow: 0 4px 0 var(--p-amber-d); font-weight: 800; }
+.wayout .wayout__whynot { border: 2px solid var(--p-line); border-radius: 18px; background: #fff; box-shadow: 0 4px 0 var(--p-line); padding: 20px 22px 12px; }
+.wayout .wayout__menubtn { border: 2px solid var(--p-line); background: #fff; font-weight: 800; box-shadow: 0 3px 0 var(--p-line); }
+.wayout .wayout__menubtn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--p-line); }
+.wayout__menupanel { border: 2px solid var(--p-line); border-radius: 18px; }
+.wayout__notice { border: 2px solid var(--p-line); border-radius: 14px; background: #fff; font-weight: 600; }
+.wayout__back { border: 2px solid var(--p-line); background: #fff; box-shadow: 0 3px 0 var(--p-line); }
+@media (max-width: 600px) { .wayout__page .wayout__btn { width: 100%; } }
+
+.wayout__page { margin-bottom: 34px; }
+.wayout__page .wayout__cut + .wayout__lead, .wayout__leftalone + .wayout__lead { margin-top: 26px; }
+.wayout .wayout__legal ul { list-style: disc; }
+.wayout .wayout__pageh1 + .wayout__lead { margin-top: 12px; max-width: 60ch; }
+.wayout .wayout__reset .wayout__notice { margin: 0; }

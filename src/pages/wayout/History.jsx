@@ -86,8 +86,9 @@ export default function History() {
 
   return (
     <WayoutShell title="Your progress" wide>
+      <div className="wayout__page">
       <p className="wayout__crumb"><Link to={`${WAYOUT_BASE}/plan`}>← Back to your plan</Link></p>
-      <h1 className="wayout__bigq">Your progress so far.</h1>
+      <h1>Your progress so far.</h1>
 
       {/* ⭐⭐ THE DISTANCE, IN THEIR OWN FIGURES — and it is the strongest thing
           this page can say precisely because it says nothing.
@@ -277,6 +278,7 @@ export default function History() {
           </ol>
         </>
       )}
+      </div>
     </WayoutShell>
   )
 }

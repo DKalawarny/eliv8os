@@ -94,6 +94,7 @@ export function SituationPage() {
         <script type="application/ld+json">{json(faq)}</script>
       </Helmet>
 
+      <div className="wayout__page">
       <p className="wayout__who wayout__r">{s.intro}</p>
       {/* ⚠️ The question IS the page's subject, so it is the H1 — there was
           no H1 on any situation page. */}
@@ -154,6 +155,7 @@ export function SituationPage() {
         legal or tax advice. Check the numbers against your own situation before
         you act.
       </p>
+      </div>
     </WayoutShell>
   )
 }

@@ -202,6 +202,7 @@ export default function Done() {
 
   return (
     <WayoutShell title="What happened" wide>
+      <div className="wayout__page">
       {/* ⭐⭐ THE COMPLETION BEAT — only when all three are actually ticked, and
           only ever about the WORK. See the note at the top of this file for why
           that line matters: "you did all three" is a fact we can see, "you're
@@ -233,7 +234,7 @@ export default function Done() {
           </p>
         </div>
       ) : (
-        <p className="wayout__q">How far did you get?</p>
+        <h1>How far did you get?</h1>
       )}
 
       {/* Their own moves, in their own words. Not a summary of what we did — a
@@ -254,6 +255,7 @@ export default function Done() {
           second reads as a check-up, the first as the hinge into what comes
           next. One answer here decides what the next plan is built from, and
           the question should say so. */}
+      <section className="wayout__panel">
       <h2 className="wayout__nowh">Where are you now?</h2>
       <p className="wayout__lead">
         Pick the one that fits. Your answer decides what your next plan is about.
@@ -309,6 +311,7 @@ export default function Done() {
       )}
 
       {error && <p className="wayout__hint">{error}</p>}
+      </section>
 
       {/* ⭐⭐ ONLY ONCE THEY HAVE ANSWERED. Offering the next plan before they have
           said how this one went would make the question look like a formality on
@@ -343,6 +346,7 @@ export default function Done() {
           Back to the plan
         </button>
       </p>
+      </div>
     </WayoutShell>
   )
 }
