@@ -120,6 +120,11 @@ page('Unstuck', 'https://getunstuckmap.com/', { title: 'Unstuck Map' })
 sitemap('Unstuck', 'https://getunstuckmap.com/sitemap.xml', 50)
 cert('Unstuck', 'getunstuckmap.com')
 add('Unstuck', 'six taps give a result', () => inBrowser(async p => {
+  // This robot's answers must never be saved as a person's free check (48 were, Oct to Dec 2026).
+  await p.setRequestInterception(true)
+  p.on('request', r => /\/rest\/v1\/wayout_diagnostics/.test(r.url()) && r.method() === 'POST'
+    ? r.respond({ status: 201, headers: { 'access-control-allow-origin': '*' }, body: '' })
+    : r.continue())
   await p.goto('https://getunstuckmap.com/start', { waitUntil: 'networkidle2', timeout: 60000 })
   for (let i = 0; i < 10; i++) {
     await wait(900)
