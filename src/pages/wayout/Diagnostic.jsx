@@ -220,7 +220,7 @@ export default function Diagnostic() {
     finish(next)
   }
 
-  if (plan && step === 0 && !done) return <HasPlan plan={plan} />
+  if (plan && step === 0 && !done) return <HasPlan />
   if (done) return <Result answers={answers} note={theirWords(answers)} />
 
 
@@ -533,8 +533,7 @@ function Result({ answers, note }) {
 }
 
 /** Signed in, with a plan already. Two honest ways on, instead of six taps that went nowhere. */
-function HasPlan({ plan }) {
-  const edit = plan.chapter > 1 ? `${WAYOUT_BASE}/chapter?edit=1` : `${WAYOUT_INTAKE}?edit=1`
+function HasPlan() {
   return (
     <WayoutShell title="You already have a plan" wide canonicalPath="/wayout/start">
       <div className="wayout__ask2 wayout__verdict">
@@ -542,7 +541,7 @@ function HasPlan({ plan }) {
         <p className="wayout__lead">Pick up where you left off, or change your answers if something is different now.</p>
         <div className="wayout__twoways">
           <Link className="wayout__btn" to={`${WAYOUT_BASE}/plan`}>Open my plan</Link>
-          <Link className="wayout__btn is-soft" to={edit}>Update my answers</Link>
+          <Link className="wayout__btn is-soft" to={`${WAYOUT_BASE}/plan#correct`}>Change an answer</Link>
         </div>
       </div>
     </WayoutShell>

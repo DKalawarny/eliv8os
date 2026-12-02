@@ -269,6 +269,7 @@ export default function PlanThread({
             if (fixing) { setFixing(false); if (viaMenu) routerNav({ hash: '' }, { replace: true }) } else setFixing(true)
           }}
           onCorrect={onCorrect}
+          make={corrected && onRedo && !pending && !lastReply?.crisis ? { n: nextN, go: onRedo } : null}
         />
       )}
 
@@ -513,15 +514,16 @@ function Choice({ plans, choice, onGoWith, disabled }) {
  * Saving one adds it to the idea in progress, so the change is visible and the
  * plan is only rewritten when they say "Make it".
  */
-function Corrections({ answers, open, onOpen, onCorrect }) {
+function Corrections({ answers, open, onOpen, onCorrect, make = null }) {
   const [editing, setEditing] = useState(null)
   const [value, setValue] = useState('')
   const fields = correctableAnswers(answers)
   return (
     <div className="wayout__fix">
-      <button type="button" className="wayout__threadundo" aria-expanded={open} onClick={onOpen}>
-        {open ? 'Hide your answers' : 'Is one of your answers wrong? Correct it'}
+      <button type="button" className="wayout__fixopen" aria-expanded={open} onClick={onOpen}>
+        {open ? 'Hide your answers' : 'Change one of your answers'}
       </button>
+      {open && <p className="wayout__fixhow">Change what you need. Your plan stays the same until you press “Make version”.</p>}
       {open && (
         <ul className="wayout__fixlist">
           {fields.map(f => (
@@ -553,7 +555,7 @@ function Corrections({ answers, open, onOpen, onCorrect }) {
               ) : (
                 <span className="wayout__fixrow">
                   <b>{showAnswer(f.kind, f.value, f.options, f.symbol)}</b>
-                  <button type="button" className="wayout__threadundo" onClick={() => { setEditing(f.key); setValue(f.value) }}>
+                  <button type="button" className="wayout__fixchange" aria-label={`Change: ${f.label}`} onClick={() => { setEditing(f.key); setValue(f.value) }}>
                     Change
                   </button>
                 </span>
@@ -561,6 +563,12 @@ function Corrections({ answers, open, onOpen, onCorrect }) {
             </li>
           ))}
         </ul>
+      )}
+      {open && make && (
+        <div className="wayout__fixmake">
+          <span>Saved. Done changing?</span>
+          <button type="button" className="wayout__fixgo" onClick={make.go}>Make version {make.n}</button>
+        </div>
       )}
     </div>
   )

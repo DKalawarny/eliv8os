@@ -22,6 +22,9 @@ const KEYS = [
   'region',
   'takeHome', 'householdTakeHome', 'mustPay', 'housingCost', 'savings',
   'debt', 'enough', 'coming', 'refuse',
+  // ⭐ 1 Dec 2026: single answers people also need to change. Lists of taps and
+  // the long written ones are still added to under "Something changed?".
+  'locationText', 'workType', 'hoursPerWeek', 'relationship', 'atStake', 'yearShape',
 ]
 
 const FIELDS = Object.fromEntries(

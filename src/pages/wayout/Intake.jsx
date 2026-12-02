@@ -441,6 +441,10 @@ export default function Intake({ preview = false, previewReflections = null, pra
   // so the timer calls the newest advance, not the one from before the tap.
   useEffect(() => { advanceRef.current = advance })
 
+  // The screen just tapped, which moves on by itself. Its Next stays hidden, so
+  // nobody can press it on top of the automatic one and skip a question.
+  const [picked, setPicked] = useState(null)
+
   /** Optional questions and single 1 to 10 items can be passed over. */
   function skip() {
     setErrors({}); setNudges({})
@@ -449,7 +453,7 @@ export default function Intake({ preview = false, previewReflections = null, pra
   }
 
   function goBack() {
-    setErrors({}); setNudges({})
+    setErrors({}); setNudges({}); setPicked(null)
     if (sub > 0) { setPos({ step, sub: sub - 1 }); return }
     if (step === 0) return
     setPos({ step: step - 1, sub: 'end' })
@@ -500,6 +504,8 @@ export default function Intake({ preview = false, previewReflections = null, pra
   const progress = `${Math.min(100, from + (to - from) * (sub / Math.max(1, items.length)))}%`
   // A single tap answers and moves on only when it is the only question on screen.
   const autoMoves = !group && (f.kind === 'choice' || f.kind === 'score')
+  const screenKey = `${step}:${sub}`
+  const answeredBefore = f.kind === 'choice' && picked !== screenKey && isAnswered(f, answers[f.key])
   const allOptional = card.fields.every(x => !x.required)
   // ⭐ How close the end is. People keep going when they can see it.
   // ⚠️ Weighted: a written answer takes far longer than a tap, and "1 minute
@@ -553,7 +559,7 @@ export default function Intake({ preview = false, previewReflections = null, pra
               {group && (card.title || i > 0) && <h2 className="wayout__q2sub">{x.labelFor?.(answers) ?? x.label}</h2>}
               {group && x.hint && <p className="wayout__q2hint is-sub">{x.hint}</p>}
               <Answer field={x} item={card.item} value={answers[x.key]} set={v => setValue(x.key, v)} region={answers.region}
-                onPick={autoMoves ? () => { tick(); buzz(); setTimeout(() => advanceRef.current?.(), 260) } : () => buzz()}
+                onPick={autoMoves ? () => { setPicked(screenKey); tick(); buzz(); setTimeout(() => advanceRef.current?.(), 260) } : () => buzz()}
                 onEnter={advance} compact={group} focus={i === 0} />
               {errors[x.key] && <p className="wayout__q2err" role="alert">{errors[x.key]}</p>}
               {nudges[x.key] && <p className="wayout__q2nudge" role="status">{nudges[x.key]}</p>}
@@ -563,7 +569,9 @@ export default function Intake({ preview = false, previewReflections = null, pra
         </div>
 
         <div className="wayout__q2acts">
-          {!autoMoves && (
+          {/* ⭐ An answer already there needs a way on. Without it, somebody editing
+              had to tap their own green answer again (Daniel, 1 Dec 2026). */}
+          {(!autoMoves || answeredBefore) && (
             <button type="button" className="wayout__q2go" onClick={() => { if (!isOpening) tick(); advance() }} disabled={saving}>{cta}</button>
           )}
           {(allOptional || f.kind === 'score') && (
