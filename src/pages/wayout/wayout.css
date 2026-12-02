@@ -429,11 +429,11 @@
 .wayout__textarea {
   width: 100%;
   box-sizing: border-box;
-  background: transparent;
-  border: 0;
-  border-bottom: 3px solid var(--ink);
-  border-radius: 0;
-  padding: 8px 0;
+  background: #fff;
+  border: 2px solid var(--p-line);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--p-line);
+  padding: 13px 16px;
   font: inherit;
   /* ⚠️ 18px, and never below 16px — iOS Safari zooms the whole page on focus
      for anything smaller, which on a six-screen form is a fight every time. */
@@ -442,16 +442,16 @@
   color: var(--ink);
   resize: none;
 }
-.wayout__textarea { min-height: 64px; }
+.wayout__textarea { min-height: 112px; }
 /* ⭐ The open door gets a box that visibly expects more than a sentence. A
    three-line field tells someone to be brief, whatever the label says. */
 .wayout__textarea--tall { min-height: 220px; }
 .wayout__input:focus,
 .wayout__textarea:focus {
-  outline: none; border-bottom-color: var(--green);
+  outline: none; border-color: var(--p-sky);
   /* 🔴 The app-wide input:focus in index.css drew Eliv8's teal glow box and a
      cool tint around these underline fields. */
-  box-shadow: none; background-color: transparent;
+  box-shadow: 0 3px 0 var(--p-sky-d); background-color: #fff;
 }
 .wayout__input::placeholder,
 .wayout__textarea::placeholder { color: #A9AE9C; }
@@ -459,14 +459,14 @@
 .wayout__money { position: relative; }
 .wayout__money span {
   position: absolute;
-  left: 0;
+  left: 16px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--soft);
   font-weight: 600;
   pointer-events: none;
 }
-.wayout__money .wayout__input { padding-left: 20px; }
+.wayout__money .wayout__input { padding-left: 34px; }
 
 /* Guidance, not alarm. */
 .wayout__notice {
@@ -4349,3 +4349,9 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 .wayout .wayout__legal ul { list-style: disc; }
 .wayout .wayout__pageh1 + .wayout__lead { margin-top: 12px; max-width: 60ch; }
 .wayout .wayout__reset .wayout__notice { margin: 0; }
+
+/* White words on amber, coral and sky were 1.8 to 3.0:1. Dark words are 5:1 or better. */
+.wayout .wayout__p2go { color: #1C2719; }
+.wayout .wayout__bridge { border: 2px solid var(--p-line); border-radius: 18px; background: #fff; box-shadow: 0 4px 0 var(--p-line); }
+.wayout .wayout__otherwrap input, .wayout .wayout__otherwrap input:focus, .wayout .wayout__otherwrap input:focus-visible { outline: none; box-shadow: none; border: 0; background: transparent; }
+@media (max-width: 600px) { .wayout__i2find b { padding-right: 18px; } }
