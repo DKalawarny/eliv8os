@@ -187,13 +187,6 @@
     line-height: 0.99;
     letter-spacing: -0.032em;
   }
-  /* 🔴 THE CLOSE SPANS BOTH TRACKS. Without this it is a grid item like any
-     other and lands in whichever column it was written next to, which is how
-     "Done when" and "And then" ended up extending the taller column and
-     deepening the very gap they now sit under.
-     ⚠️ `1 / -1` rather than `span 2` so it stays correct if the track count
-     ever changes. */
-  .wayout__frame--wide .wayout__after { grid-column: 1 / -1; }
   /* Blocks carry their own top margin; the grid gap handles the rest. */
   .wayout__frame--wide .wayout__spread > * { min-width: 0; }
   /* ⭐⭐ ROWS, NOT COLUMNS — THIS IS THE WHITE-SPACE FIX.
@@ -209,7 +202,7 @@
      ⚠️ Auto-placement is also what makes it survive missing blocks — every
      section here is conditional, and a plan with no script simply pairs the
      next two instead of leaving a hole where a column used to start. */
-  .wayout__frame--wide .wayout__block:first-of-type > h3:first-child,
+  
   .wayout__frame--wide .wayout__seen:first-child { margin-top: 0; }
 }
 
@@ -443,9 +436,6 @@
   resize: none;
 }
 .wayout__textarea { min-height: 112px; }
-/* ⭐ The open door gets a box that visibly expects more than a sentence. A
-   three-line field tells someone to be brief, whatever the label says. */
-.wayout__textarea--tall { min-height: 220px; }
 .wayout__input:focus,
 .wayout__textarea:focus {
   outline: none; border-color: var(--p-sky);
@@ -483,17 +473,6 @@
   font-size: 14px;
   margin: 8px 0 0;
   font-weight: 600;
-}
-/* ⭐ The "say a bit more" note. Not red: nothing is wrong, and Next still
-   works. Green, the product's working colour, with a rule so it reads as a
-   word from us rather than a validation failure. */
-.wayout__nudge {
-  color: var(--green);
-  font-size: 14px;
-  line-height: 1.45;
-  margin: 8px 0 0;
-  padding-left: 10px;
-  border-left: 3px solid var(--green);
 }
 
 /* ── Chips ──────────────────────────────────────────────────────────────── */
@@ -653,27 +632,6 @@ div:first-child > .wayout__group { margin-top: 14px; }
 .wayout__seen q { font-style: normal; color: var(--soft); }
 .wayout__seen b { font-weight: 700; display: block; margin-top: 8px; }
 
-/* ⚠️ "And then" sat directly against the bottom of the Done-when card with no
-   gap at all — visible in the render as two blocks touching. They are separate
-   statements (what finishing means, and what it opens), so they get separate
-   air. */
-.wayout__after { margin-top: 26px; }
-.wayout__after .wayout__done { margin-top: 0; }
-
-/* 🔴 `.wayout__opens` HAD NO RULE AT ALL — "And then" has been rendering as
-   bare inherited text since it was added, and the moment it moved out of a
-   column it picked up a centred alignment from elsewhere on the page. An
-   element with no style of its own does not look neutral; it looks like
-   whatever it happens to land inside.
-   ⚠️ Deliberately NOT a second tinted card. "Done when" is the gate and gets
-   the weight; this is what the gate opens, so it is quieter by one step. */
-.wayout__opens { margin-top: 16px; padding-left: 24px; }
-.wayout__opens b {
-  display: block; font-size: 13px; font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--sun-ink);
-}
-.wayout__opens p { margin: 4px 0 0; font-size: 16px; line-height: 1.5; }
-
 .wayout__stats { display: flex; gap: 12px; margin: 22px 0 0; }
 /* ⚠️ `min-width: 0` for the same reason as the grid note above, one level down:
    a flex child also defaults to `min-width: auto`, so a long caption refuses to
@@ -692,9 +650,6 @@ div:first-child > .wayout__group { margin-top: 14px; }
   margin-top: 2px;
   font-variant-numeric: tabular-nums;
 }
-/* ⚠️ A number with no anchor is a number nobody believes. "$10,000" is the
-   figure the whole plan aims at; without a "by when" it is a slogan. */
-.wayout__statwhen { display: block; font-size: 12px; color: var(--soft); margin-top: 4px; }
 
 .wayout h3 { font-size: 17px; font-weight: 700; margin: 26px 0 4px; }
 
@@ -772,28 +727,6 @@ div:first-child > .wayout__group { margin-top: 14px; }
 }
 .wayout__move small b { color: var(--green); font-weight: 700; }
 
-/* The gate, sitting between one move and the next. Indented to the spine so it
-   reads as the step between them rather than as a caption on either. */
-.wayout__gate {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 2px 0 6px;
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--soft);
-}
-.wayout__gate::before {
-  /* The spine segment. Aligned to the centre of the 26px tick box above it. */
-  content: '';
-  flex: none;
-  width: 26px;
-  align-self: stretch;
-  background: linear-gradient(var(--line), var(--line)) center / 2px 100% no-repeat;
-}
-.wayout__gate span { padding: 4px 0 8px; }
-.wayout__gate b { color: var(--ink); font-weight: 700; }
-
 /* ── Crossed off ─────────────────────────────────────────────────────────
    ⭐ This is the credibility section, not a footnote. "Delivery driving" with
    a line through it means nothing; the REASON is what proves the thing thought
@@ -870,29 +803,6 @@ div:first-child > .wayout__group { margin-top: 14px; }
 }
 
 /* ── The play-by-play ───────────────────────────────────────────────────── */
-/* ⭐ The script is set to be COPIED, not read. Monospace-ish rhythm, a quiet
-   rule down the side, generous line height — it should look like something you
-   send, not like a paragraph about sending something. */
-.wayout__script {
-  margin: 12px 0 0;
-  padding: 16px 18px;
-  background: var(--tint);
-  border-left: 3px solid var(--green);
-  border-radius: 0 14px 14px 0;
-  font-size: 16px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-}
-.wayout__facts { margin: 12px 0 0; display: grid; gap: 2px 16px; }
-.wayout__facts dt { font-size: 13px; font-weight: 700; color: var(--soft); margin-top: 12px; }
-.wayout__facts dd { margin: 2px 0 0; font-size: 16px; line-height: 1.5; }
-.wayout__twocol { display: grid; gap: 4px 28px; }
-/* ⚠️ Same reason as the 7fr/5fr note above — a long item must wrap, not push. */
-@media (min-width: 560px) { .wayout__twocol { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-.wayout__list { margin: 10px 0 0; padding-left: 18px; font-size: 16px; line-height: 1.6; }
-.wayout__list li { margin-bottom: 4px; }
-.wayout__list--skip { color: var(--soft); }
-.wayout__list--skip li::marker { color: var(--line); }
 
 /* ⭐ THE ENTRY SCREENS HAD NO MOTION AT ALL while the map had a whole staged
    reveal — so the first thing anyone saw was the most inert thing in the
@@ -946,63 +856,16 @@ div:first-child > .wayout__group { margin-top: 14px; }
   margin: 0 0 18px; font-size: 16px; line-height: 1.55;
   color: rgba(243, 239, 226, .74);
 }
-.wayout__offerlist { list-style: none; margin: 0 0 22px; padding: 0; }
-.wayout__offerlist li {
-  position: relative;
-  padding: 9px 0 9px 28px;
-  font-size: 16px; line-height: 1.45;
-  color: #F3EFE2;
-  border-top: 1px solid rgba(243, 239, 226, .13);
-}
-.wayout__offerlist li:first-child { border-top: 0; }
-/* The tick is drawn, not a glyph — a checkmark character sits on a different
-   baseline in every fallback font and there is no fallback that gets it right. */
-.wayout__offerlist li::before {
-  content: ''; position: absolute; left: 3px; top: 15px;
-  width: 11px; height: 6px;
-  border-left: 2px solid var(--sun); border-bottom: 2px solid var(--sun);
-  transform: rotate(-45deg);
-}
-.wayout__offerlist b { font-weight: 700; color: #FFFDF8; }
-
-/* The questions version. A tick beside a question reads as "answered", which is
-   the opposite of the point — these are the things they do NOT have answers to,
-   so the marker is a question mark and the type carries a little more weight. */
-.wayout__offerlist--q li { font-size: 17px; padding: 12px 0 12px 30px; }
-.wayout__offerlist--q li::before {
-  content: '?';
-  border: 0; transform: none;
-  left: 2px; top: 11px; width: auto; height: auto;
-  font-size: 17px; font-weight: 800; color: var(--sun);
-}
 .wayout__offer .wayout__btn { width: 100%; }
 .wayout__offerfine {
   margin: 14px 0 0; font-size: 14px; line-height: 1.5;
   color: rgba(243, 239, 226, .6);
 }
-/* Sits between the questions and the button, so it reads as the answer to
-   them rather than as small print under the offer. */
-.wayout__offernote { margin: 0 0 18px; color: rgba(243, 239, 226, .78); font-size: 15px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .wayout__offer .wayout__btn { transition: transform .18s ease; }
   .wayout__offer .wayout__btn:hover { transform: translateY(-2px); }
 }
-
-/* What the plan took as given. Marked out from the plan around it — it is a
-   question being asked, not another thing being asserted. */
-.wayout__given {
-  margin-top: 30px;
-  padding: 20px 22px 18px;
-  border-left: 4px solid var(--sun);
-  background: var(--tint);
-  border-radius: 0 14px 14px 0;
-}
-.wayout__given h3 { margin: 0 0 10px; }
-.wayout__given ul { margin: 0; padding-left: 18px; }
-.wayout__given li { margin-bottom: 7px; line-height: 1.5; }
-.wayout__given li:last-child { margin-bottom: 0; }
-.wayout__given .wayout__hint { margin-top: 12px; }
 
 /* A move that has not happened yet. Deliberately quiet — it is a promise about
    sequencing, not a teaser, and it must not look like a locked door. */
@@ -1040,51 +903,16 @@ div:first-child > .wayout__group { margin-top: 14px; }
   font-size: 15px; line-height: 1.5; color: var(--soft);
 }
 
-/* One question before the week gets written. Spaced like a question being
-   asked, not like a field in a form. */
-.wayout__askq { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line); }
-.wayout__askq:first-of-type { border-top: 0; padding-top: 6px; }
-.wayout__askq .wayout__label { font-size: 17px; text-transform: none; letter-spacing: 0; color: var(--ink); }
-.wayout__askq .wayout__hint { margin-top: 4px; }
-.wayout__askq .wayout__chips { margin-top: 14px; }
-.wayout__askq .wayout__textarea { margin-top: 12px; min-height: 70px; }
-
 /* The gate condition, immediately above the button that claims it. It is the
    thing being checked, so it reads at full weight rather than as a caption. */
 .wayout__gatecheck {
   margin: 0 0 16px; font-size: 17px; line-height: 1.5; color: var(--ink);
 }
 
-/* "A suggested order, not instructions." Sits under the moves heading, in the
-   soft ink — present and not shouting, because it is a frame for what follows
-   rather than a warning about it. */
-.wayout__suggested {
-  margin: -4px 0 18px;
-  font-size: 15px; line-height: 1.5; color: var(--soft);
-}
-
-/* Taking a crossed-off option back. Deliberately plain — it is a choice being
-   offered, not a call to action, and it must never look like the plan would
-   rather they took it. */
-.wayout__insist {
-  display: inline-block; margin-top: 10px;
-  font-size: 14px; font-weight: 600; color: var(--green);
-  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
-}
-.wayout__insist:hover { color: var(--ink); }
-
 /* A section heading you can talk back to. The link is quiet and sits on the
    baseline of the heading — present where the thought occurs, and never
    competing with the section it belongs to. */
 .wayout__sectionh { display: flex; align-items: baseline; gap: 12px; }
-.wayout__change {
-  background: none; border: 0; padding: 0; cursor: pointer;
-  font: inherit; font-size: 12px; font-weight: 600;
-  letter-spacing: .04em; text-transform: none;
-  color: var(--green); opacity: .55;
-  text-decoration: underline; text-underline-offset: 2px;
-}
-.wayout__change:hover { opacity: 1; }
 
 /* Asking about the move. Deliberately a conversation, not a chat product —
    no bubbles, no avatars, no typing indicator pretending to be a person. Two
@@ -1122,18 +950,6 @@ div:first-child > .wayout__group { margin-top: 14px; }
 .wayout__doneit .wayout__hint { margin-top: 12px; }
 .wayout__doneit p b { color: var(--green); }
 
-/* The gate under a move, once it has a door in it. */
-.wayout__gate .wayout__again { margin-left: 10px; }
-
-/* "Done when" is the gate, not fine print — it is what unlocks the next move,
-   so it carries the weight of a heading rather than a footnote. */
-.wayout__done {
-  margin-top: 30px; padding: 16px 20px;
-  background: var(--tint); border-left: 4px solid var(--green);
-  border-radius: 0 12px 12px 0;
-  font-size: 16px; line-height: 1.5;
-}
-
 /* The plan moved on after this play was written. A notice, not an alarm — the
    week they already spent on it was not wasted and must not read as an error. */
 .wayout__stale {
@@ -1154,7 +970,6 @@ div:first-child > .wayout__group { margin-top: 14px; }
 }
 .wayout__again:hover { color: var(--ink); }
 .wayout__again:disabled { color: var(--soft); cursor: default; text-decoration: none; }
-.wayout__given .wayout__again { margin-top: 12px; display: inline-block; }
 .wayout__rebuild { margin-top: 34px; font-size: 15px; color: var(--soft); }
 
 /* Something alive while it thinks — three dots breathing, not a spinner. A
@@ -1624,183 +1439,6 @@ h1.wayout__heroline {
 .wayout__herocut span + span { margin-top: 3px; }
 .wayout__herocut s { text-decoration-color: #C6BFA9; }
 
-/* ═══ THE PINNED ROUTE ══════════════════════════════════════════════════
-   ⭐⭐ Daniel picked this out of four shapes: "i like the fun pin board but the
-   checking off of steps and the progress marker". So the notes are pinned and
-   tilted and keep the board's character, and a string runs through them left to
-   right so the ORDER still reads as given rather than arranged — which is the
-   whole product. A board alone says "rearrange these"; the string says "this
-   first, then this".
-
-   🔴 THE PIN WAS ONCE THE ONLY WAY TO TICK A MOVE AND NOBODY COULD FIND IT.
-   Daniel: "cant get to the next section only worked once". The logic was fine —
-   a 28px dot that looks like a pushpin simply does not read as a control. The
-   pin is the MARKER. The tick is a labelled button. Do not merge them again.
-
-   ⭐⭐ A LOCKED MOVE IS FULLY READABLE, AT FULL OPACITY. The map is the free
-   product: all three moves, their detail, both gates. Dimming the text argued
-   against the business model and looked like a rendering fault. Only the ACTION
-   locks, because "Show me how" is the paywall. */
-.wayout__string { position: relative; margin-top: 26px; }
-
-/* ⚠️ FIXED HEIGHT, AND THE viewBox HEIGHT MATCHES IT. Stretched with
-   preserveAspectRatio=none over an auto-height parent, the y coordinates meant
-   a different number of pixels on every reflow and the sag never met the pins. */
-.wayout__twine {
-  position: absolute; top: 0; left: 0; width: 100%; height: 74px;
-  overflow: visible; pointer-events: none; z-index: 0;
-}
-.wayout__twine path { fill: none; stroke-linecap: round; }
-.wayout__twine .slack { stroke: #CBC3AA; stroke-width: 3.5; stroke-dasharray: 6 8; }
-.wayout__twine .taut { stroke: var(--green); stroke-width: 4.5; transition: stroke-dasharray .6s cubic-bezier(.4,0,.2,1); }
-
-/* ⭐ FIVE COLUMNS — note, gate, note, gate, note — so a gate has a column of its
-   own instead of being absolutely positioned at a guessed percentage. The gaps
-   are PERCENTAGES so the pin centres stay at a fixed percent at every width,
-   which is the only reason the string meets the pins. On a phone the same five
-   become one column in the same order: one layout, not two. */
-.wayout__notes {
-  position: relative; z-index: 1;
-  display: grid;
-  /* ⚠️ minmax(0, …) not bare fr. An `fr` track is minmax(auto, 1fr) and refuses
-     to shrink below its content, so a long unbroken word in a move title pushed
-     2px of overflow into the row. Third time this rule has been needed in this
-     file. */
-  grid-template-columns: minmax(0, 1fr) minmax(0, .62fr) minmax(0, 1fr) minmax(0, .62fr) minmax(0, 1fr);
-  align-items: start; gap: 0 2%; padding-top: 62px;
-}
-
-.wayout__note {
-  position: relative; min-width: 0; padding: 21px 20px 19px;
-  background: #FFF8E1;
-  box-shadow: 0 7px 18px rgba(35, 48, 31, .15), 0 1px 2px rgba(35, 48, 31, .2);
-  transition: transform .3s cubic-bezier(.34, 1.3, .64, 1), box-shadow .3s;
-}
-.wayout__note--1 { transform: rotate(-1.5deg); }
-.wayout__note--2 { transform: rotate(1.1deg); background: #F1F7EE; }
-.wayout__note--3 { transform: rotate(-.7deg); background: #FDF1E5; }
-.wayout__note--locked { box-shadow: 0 4px 12px rgba(35, 48, 31, .11); }
-/* ⚠️ A finished note keeps its OWN paper. Daniel: "not a fan of the mint
-   green". It gets STAMPED, not repainted — which is also what paper does. */
-.wayout__note--done { transform: rotate(0deg); }
-
-.wayout__pin {
-  position: absolute; top: -16px; left: 50%; margin-left: -16px;
-  width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0;
-  background: #C4BCA4; cursor: pointer; z-index: 3;
-  box-shadow: 0 3px 6px rgba(0,0,0,.34), inset 0 -3px 4px rgba(0,0,0,.2), inset 0 2px 3px rgba(255,255,255,.45);
-  display: flex; align-items: center; justify-content: center;
-  transition: background .25s, box-shadow .25s, transform .25s;
-}
-.wayout__pin svg { width: 14px; height: 14px; opacity: 0; transition: opacity .2s; }
-.wayout__note--now .wayout__pin {
-  background: var(--sun);
-  box-shadow: 0 3px 7px rgba(0,0,0,.3), inset 0 -3px 4px rgba(0,0,0,.14), 0 0 0 9px rgba(255, 180, 58, .24);
-}
-.wayout__note--done .wayout__pin { background: var(--green); transform: scale(1.07); }
-.wayout__note--done .wayout__pin svg { opacity: 1; }
-.wayout__note--locked .wayout__pin { background: #CFC8B2; }
-
-.wayout__here {
-  position: absolute; top: -12px; left: calc(50% + 20px); z-index: 3;
-  background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 800;
-  letter-spacing: .11em; text-transform: uppercase; padding: 4px 8px;
-  border-radius: 3px; white-space: nowrap; pointer-events: none;
-}
-
-.wayout__note > b {
-  display: block; font-size: 11px; letter-spacing: .13em; text-transform: uppercase;
-  color: var(--soft); font-weight: 800; margin-bottom: 7px;
-}
-.wayout__note h4 { margin: 0 0 10px; font-size: 17px; font-weight: 700; line-height: 1.28; letter-spacing: -.01em; }
-/* ⚠️ 14.5px and 1.6, not 13/1.47. "its hard to read" — and it was: a move
-   detail can run 450 characters, and at 13px in a narrow column that is forty
-   lines of five words. The extra width above does most of the work; this does
-   the rest. */
-.wayout__note > p { margin: 0; font-size: 15px; line-height: 1.6; color: #414D3C; }
-
-/* ⚠️ NOT absolutely positioned over the note. It was, and it landed squarely on
-   top of "+ Add or change something here" the moment a move was ticked —
-   covering the one control that screen exists to offer. */
-.wayout__stamp {
-  display: block; width: fit-content; margin: 13px 0 0 auto; pointer-events: none;
-  border: 3px solid var(--green); color: var(--green); border-radius: 5px;
-  font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
-  padding: 3px 9px; transform: rotate(-11deg); opacity: .85;
-}
-
-.wayout__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; align-items: center; }
-/* 🔴 IT WAS THE SMALLEST THING ON THE CARD AND IT IS THE POINT OF THE CARD.
-   Daniel: "Show me how button should be more prominent — I could see people not
-   clicking it." At 12px in near-black it sat level with "Mark done" beside it,
-   so the two controls read as a pair of equal options when one of them opens the
-   whole paid half and the other is a checkbox.
-   ⭐ Bigger, in the product's own green, with a lift — and `wayout__mark` next to
-   it stays quiet, which is what makes this one read as the thing to press. */
-.wayout__acts .wayout__go {
-  border: 0; background: var(--green); color: #fff; font: inherit;
-  font-size: 14px; font-weight: 700; padding: 12px 22px; border-radius: 999px; cursor: pointer;
-  box-shadow: 0 2px 0 #235F3C, 0 8px 18px -8px rgba(47, 125, 79, .55);
-  transition: transform .16s cubic-bezier(.22, 1, .36, 1), box-shadow .16s;
-}
-.wayout__acts .wayout__go:hover:not([disabled]) {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 0 #235F3C, 0 14px 24px -10px rgba(47, 125, 79, .6);
-}
-.wayout__acts .wayout__go:active:not([disabled]) { transform: translateY(1px); box-shadow: 0 1px 0 #235F3C; }
-@media (prefers-reduced-motion: reduce) {
-  .wayout__acts .wayout__go { transition: none; }
-  .wayout__acts .wayout__go:hover:not([disabled]) { transform: none; }
-}
-.wayout__acts .wayout__go[disabled] {
-  background: transparent; color: var(--soft); border: 2px dashed #C4BCA4;
-  padding: 10px 18px; font-size: 13px; cursor: not-allowed; box-shadow: none;
-}
-.wayout__mark {
-  display: inline-flex; align-items: center; gap: 7px;
-  border: 2px solid #C9C2AC; background: transparent; font: inherit;
-  font-size: 12px; font-weight: 700; color: var(--soft);
-  padding: 7px 13px 7px 9px; border-radius: 999px; cursor: pointer; transition: all .18s;
-}
-.wayout__mark:hover { border-color: var(--green); color: var(--green); }
-.wayout__mark i { flex: none; width: 17px; height: 17px; border-radius: 5px; border: 2px solid currentColor; display: flex; align-items: center; justify-content: center; }
-.wayout__mark i svg { width: 11px; height: 11px; opacity: 0; }
-.wayout__note--done .wayout__mark { border-color: var(--green); background: var(--green); color: #fff; }
-.wayout__note--done .wayout__mark i { border-color: #fff; background: #fff; }
-.wayout__note--done .wayout__mark i svg { opacity: 1; }
-.wayout__note--done .wayout__mark i svg path { stroke: var(--green); }
-
-/* the gate, in its own column, hanging from the sag in the string */
-.wayout__gatetag {
-  margin-top: 26px; min-width: 0; position: relative;
-  background: var(--paper); border: 2px dashed var(--line2, #4A6B63); border-radius: 10px;
-  padding: 9px 11px; transition: all .3s;
-}
-.wayout__gatetag::before {
-  content: ''; position: absolute; top: -13px; left: 50%; margin-left: -3px;
-  width: 6px; height: 14px; background: #B3AC96; border-radius: 2px;
-}
-.wayout__gatetag b {
-  display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
-  color: #4A6B63; font-weight: 800; margin-bottom: 3px;
-}
-.wayout__gatetag span { display: block; font-size: 13px; line-height: 1.5; color: var(--soft); }
-.wayout__gatetag--passed { border-style: solid; border-color: var(--green); }
-.wayout__gatetag--passed b { color: var(--green); }
-
-/* ═══ THEIR OWN NOTE — a second kind of paper ═══════════════════════════
-   ⭐⭐ What THEY wrote must never be mistakable for what WE wrote. Ours is
-   coloured and pinned; theirs is white, lined, clipped on at an angle and
-   labelled. That separation is the same principle as the disclaimer: months
-   later they need to see at a glance which words were theirs. */
-.wayout__addstrip {
-  display: block; width: 100%; margin-top: 13px; padding: 9px 12px;
-  border: 2px dashed #C4BCA4; border-radius: 9px; background: transparent;
-  font: inherit; font-size: 12px; font-weight: 700; color: var(--soft);
-  cursor: pointer; text-align: left; transition: all .18s;
-}
-.wayout__addstrip:hover { border-color: var(--green); color: var(--green); border-style: solid; }
-
 .wayout__addbox { margin-top: 13px; }
 .wayout__addbox textarea {
   width: 100%; box-sizing: border-box; min-height: 74px; resize: vertical;
@@ -1836,61 +1474,6 @@ h1.wayout__heroline {
   border: 0; background: transparent; font: inherit; font-size: 12px; font-weight: 700;
   color: #7E8A93; cursor: pointer; padding: 5px 0 0; text-decoration: underline;
 }
-
-/* 🔴 1040px, MATCHING THE FRAME — NOT 800. Between 800 and 1040 the frame is
-   still the 430px card while this was already laying out five columns inside
-   it: a move note rendered 98px wide. Second time this exact mistake has been
-   made in this file. THE BREAKPOINT MUST MATCH THE CONTAINER, and the container
-   here is .wayout__frame--wide, which widens at 1040. */
-/* 🔴 1360, MEASURED — not a guessed breakpoint. A note's width is
-   (sheet − 108px padding) × 21.7%, so five columns only give a READABLE note
-   once the sheet is past ~1310px:
-       sheet 1600 → 323px ✓   1400 → 280px ✓   1160 → 228px ✗
-   Below that one wide column beats five narrow ones every time — which is the
-   whole of "its hard to read". */
-/* 🔴🔴 THE PIN BOARD WAS INVISIBLE TO MOST LAPTOPS, AND IT IS THE SIGNATURE OF
-   THIS PRODUCT. Daniel, on his own plan: "it looked like this before with the
-   steps across like a pin board, now its not." Nothing had changed — his window
-   was simply under the old 1360 threshold, where the board collapses. A 13-inch
-   laptop that is not maximised lives in that gap all day, so the one thing that
-   makes this page look like something a person made was never being seen.
-
-   ⭐ 1360 → 1200, AND THE NUMBERS SAY IT IS SAFE. The measure that matters is
-   the note, and the tracks are 3×1fr + 2×.62fr on (window − 108px):
-       1400 → 282px (today, judged fine)   1280 → 276px   1200 → 258px
-   So a 1200px window now gets a note within 24px of what 1400 gives — the board
-   survives two hundred more pixels of window for a difference nobody can see.
-   ⚠️ 1200 is the floor, not a preference. Below it the note passes under ~250px
-   and the earlier measurement (228px at 1160) is the one that made this
-   breakpoint exist — Daniel's "its hard to read". One wide column genuinely
-   beats five narrow ones there.
-
-   🔴 TWO ACROSS IS NOT AVAILABLE AS A MIDDLE STEP, which is worth writing down
-   because it is the obvious idea. The five tracks are note · gate · note ·
-   gate · note — the gates sit BETWEEN the moves, which is what makes the row a
-   sequence rather than a set. Two tracks pair each note with its own gate and
-   leave a third of the row empty; tried it, rendered it, it reads as a mistake. */
-@media (max-width: 1200px) {
-  .wayout__notes { grid-template-columns: 1fr; gap: 46px 0; padding-top: 26px; }
-  /* ⚠️ A stacked note must still be READ. Without this it took the whole sheet
-     — 1211px of single-line measure at 1360px wide, which is worse than the
-     narrow columns it was meant to rescue. Fixing line length by removing a
-     constraint is how you swap one unreadable width for another. */
-  .wayout__note, .wayout__gatetag { max-width: 620px; }
-  .wayout__twine { display: none; }
-  .wayout__gatetag { margin-top: 0; }
-  .wayout__gatetag::before { display: none; }
-  .wayout__note--1, .wayout__note--2, .wayout__note--3 { transform: rotate(0deg); }
-}
-
-/* ⚠️ The headline leads the full width now that the moves do, but a headline is
-   still read at a measure — 968px of one line is a banner, not a sentence. */
-.wayout__top { max-width: 26ch; }
-.wayout__top h2 { text-wrap: balance; }
-
-/* The setup — their quote and the two numbers — reads at a measure, not across
-   the whole plan width. The moves below it are the thing that uses the width. */
-.wayout__setup { max-width: 720px; margin-bottom: 4px; }
 
 /* ── The worth ask — where a tip button would have gone ──────────────────
    ⚠️ Quiet on purpose. It sits below the subscription CTA and must never
@@ -1988,7 +1571,7 @@ h1.wayout__heroline {
 /* ⚠️ These two already had their own background and border. Inside a card that
    is a box in a box, so the card supplies the surface and they stop painting
    one. */
-.wayout__board .wayout__given,
+
 .wayout__board .wayout__read { border: 0; border-radius: 0; background: transparent; padding: 22px 22px 20px; }
 
 /* The offer and everything after it run FULL WIDTH now — they were trapped in
@@ -2007,26 +1590,6 @@ h1.wayout__heroline {
    numbers are still quiet) — what changes is the MATERIAL. Paper, a shadow,
    square corners. A pin on the numbers; none on the quote, which is their own
    words and reads better as a slip laid down than as something we posted. */
-.wayout__setup .wayout__seen {
-  border-radius: 0;
-  box-shadow: 0 5px 14px rgba(35, 48, 31, .10), 0 1px 2px rgba(35, 48, 31, .12);
-}
-
-.wayout__setup .wayout__stat {
-  position: relative;
-  border-radius: 0;
-  background: var(--paper);
-  padding: 22px 20px 18px;
-  box-shadow: 0 5px 14px rgba(35, 48, 31, .11), 0 1px 2px rgba(35, 48, 31, .14);
-}
-.wayout__setup .wayout__stat::before {
-  content: '';
-  position: absolute; top: -9px; left: 50%; margin-left: -9px;
-  width: 18px; height: 18px; border-radius: 50%; background: #C4BCA4;
-  box-shadow: 0 2px 5px rgba(0,0,0,.3), inset 0 -2px 3px rgba(0,0,0,.2), inset 0 2px 2px rgba(255,255,255,.4);
-}
-/* Room for the pin between the quote above and the numbers below it. */
-.wayout__setup .wayout__stats { margin-top: 26px; }
 
 /* ⚠️ The worth ask was a dashed rectangle — the one remaining shape that
    belonged to nothing. It is their own words, so it gets the SAME lined paper
@@ -2041,65 +1604,6 @@ h1.wayout__heroline {
 }
 .wayout__worth--done { background: #F4FAF6; background-image: none; }
 
-/* ── The headline and the numbers share a row ───────────────────────────
-   🔴 Daniel: "lets get rid of that blank space move things around". The
-   headline sat alone in a 26ch column with roughly 700px of empty page beside
-   it, and a long one wrapped to five lines of display type against all that
-   white.
-
-   ⚠️ The fix is NOT to widen the headline. A display sentence read across 900px
-   is a banner, and the narrow measure was correct — what was wrong was leaving
-   the rest of the row empty. So the evidence for the claim moves up beside it. */
-/* ⚠️ 1040px, NOT 900 — it MUST match the breakpoint where .wayout__frame--wide
-   widens the page. At 900 this split a 430px card into two 163px columns and
-   put a display headline in one of them. A layout breakpoint that does not
-   match the container it lives in is measuring the wrong thing. */
-@media (min-width: 1040px) {
-  .wayout__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    gap: 22px 52px;
-    align-items: start;
-    margin-bottom: 8px;
-  }
-  /* It has a column of its own now, so the old hard cap would fight the grid. */
-  /* ⚠️ The COLUMN grows with the page; the SENTENCE does not. A display
-     headline set across 750px is a banner, which is the mistake the narrow
-     measure existed to avoid in the first place. */
-  /* ⚠️ 560px, measured — `30ch` came out at 308px, NARROWER than the 469px
-     the column gave it before the cap existed, so it added lines instead of
-     removing them. A cap that makes the thing worse is not a cap. */
-  .wayout__head .wayout__top { max-width: 560px; grid-column: 1; grid-row: 1; }
-
-  /* 🔴🔴 THE LEFT COLUMN HELD A HEADLINE AND SIX HUNDRED PIXELS OF NOTHING.
-     Daniel: "lots of white at the bottom of this, that should be fixed."
-     `.wayout__setup` was ONE grid child carrying three blocks — the quote and
-     both numbers — so the entire right column was tall and the left ended at
-     the end of the sentence.
-
-     ⭐⭐ `display: contents` DISSOLVES THE WRAPPER so its children become grid
-     items in their own right and can be placed. Same trick `.wayout__spread`
-     already uses, and it keeps the narrow layout untouched: below this
-     breakpoint the wrapper is a plain block and the order is unchanged.
-
-     ⭐ THE PLACEMENT IS AN ARGUMENT, NOT A BALANCE. The headline makes a claim
-     and the numbers are its evidence, so they belong under it. The quote is a
-     different object — what the PERSON said — and it earns a column to itself. */
-  .wayout__head .wayout__setup { display: contents; }
-  .wayout__head .wayout__seen  { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
-  .wayout__head .wayout__stats { grid-column: 1; grid-row: 2; margin-top: 4px; }
-  /* ⚠️ SIDE BY SIDE AGAIN, AND THE OLD REASONING WAS MEASURED WRONG. The note
-     here said two cards in half a page is cramped — but the left column is
-     635px, so each gets ~300px, which is wider than the whole card was when
-     that was written. Stacked, they made the left column 436px tall against a
-     124px quote and moved the empty space from one side to the other.
-     ⭐ The pair also reads as one object this way: two figures of the same kind,
-     which is what they are. */
-  .wayout__head .wayout__stats { flex-direction: row; gap: 14px; }
-  .wayout__head .wayout__stat { flex: 1 1 0; min-width: 0; }
-}
-
 /* ── A superseded play ──────────────────────────────────────────────────
    ⚠️ The stale notice sat above a play that rendered at FULL strength, so it
    read as current and somebody could act on instructions for a move their plan
@@ -2110,9 +1614,6 @@ h1.wayout__heroline {
    through following. What it should do instead is LOOK superseded, which costs
    nothing and is the honest state. Readable, not hidden: the week they already
    spent on this is theirs. */
-/* 🔴 9 Oct: the diagonal hatching is gone. Daniel read it as broken ("whys it
-   like this... with the lines"), and the fade plus the notice already say it. */
-.wayout__superseded { opacity: .62; filter: saturate(.55); }
 
 /* ── Situation pages — the only findable surface ────────────────────────
    ⚠️ Reading pages, not app screens. Wider measure, bigger type, and the
@@ -2141,8 +1642,6 @@ h1.wayout__heroline {
 }
 .wayout__situationcard h3 { margin: 0 0 9px; font-size: 17px; font-weight: 700; line-height: 1.3; }
 .wayout__situationcard p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--soft); }
-
-
 
 /* ═══ THE SIX, AS A SEQUENCE ═══════════════════════════════════════════════
    ⭐⭐ Daniel's brief: "you know when you get a new phone and each question it
@@ -2269,20 +1768,7 @@ h1.wayout__heroline {
 .wayout__count2.is-near { color: var(--sun); }
 
 /* ── What it knows so far ───────────────────────────────────────────────── */
-.wayout__sofar {
-  border-top: 1px solid var(--line); padding-top: 16px; margin-top: 22px;
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 42px;
-}
-.wayout__sofar em {
-  font-style: normal; font-size: 12px; font-weight: 800; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--label); margin-right: 2px;
-}
 @keyframes wayoutPop { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
-.wayout__tok {
-  font-size: 13px; font-weight: 600; color: var(--green); background: #EAF3ED;
-  border: 1px solid #CFE3D6; border-radius: 999px; padding: 6px 13px;
-  animation: wayoutPop .34s cubic-bezier(.34, 1.56, .64, 1) both;
-}
 .wayout__soempty { font-size: 13px; color: var(--label); }
 
 /* ── The plan, filling in while they answer ─────────────────────────────── */
@@ -2358,8 +1844,7 @@ h1.wayout__heroline {
   }
   .wayout__ask2--sheet > .wayout__prog,
   .wayout__ask2--sheet > .wayout__nav { grid-column: 1 / -1; }
-  .wayout__ask2--sheet > .wayout__askstage,
-  .wayout__ask2--sheet > .wayout__sofar { grid-column: 1; }
+  .wayout__ask2--sheet > .wayout__askstage { grid-column: 1; }
   .wayout__ask2--sheet > .wayout__sheet {
     grid-column: 2; grid-row: 2 / span 2;
     position: sticky; top: 24px; margin-top: 0;
@@ -2404,11 +1889,9 @@ h1.wayout__heroline {
    without this every screen change would still lurch for somebody who asked
    the system to stop moving things. */
 @media (prefers-reduced-motion: reduce) {
-  .wayout__rise, .wayout__tok { animation: none; }
+  .wayout__rise { animation: none; }
   .wayout__prog b, .wayout__p { transition: none; }
 }
-
-
 
 /* ⚠️ The sample plan's headline stopped being an <h2> (it was making an invented
    person's plan the first section heading on the page) so it needs the size the
@@ -2451,20 +1934,6 @@ h1.wayout__heroline {
 @media (max-width: 900px) { .wayout__board--situations { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .wayout__board--situations { grid-template-columns: 1fr; } }
 
-/* ⚠️ The intake asks SEVERAL fields per screen where a tap screen asks one, so
-   they need rhythm between them — without this they run together into a wall. */
-/* ⚠️ CHIPS TAKE THE WIDTH, TEXT DOES NOT. Capping the whole group at 680px left
-   half a 1440px screen empty while the chip rows wrapped early — but a text
-   input running 1200px wide is unreadable, so the measure belongs on the text
-   fields themselves rather than on everything above them. */
-.wayout__fields { display: grid; gap: 26px; }
-.wayout__fields > div > .wayout__label { display: block; margin-bottom: 8px; }
-.wayout__fields .wayout__input,
-.wayout__fields .wayout__textarea { max-width: 680px; }
-/* The intake's chip groups are long — they wrap across the full measure the way
-   the six tap screens do, rather than stacking in a narrow column. */
-.wayout__fields .wayout__chips { max-width: 1100px; }
-
 /* ⚠️ QUIET ON PURPOSE. It is the route back for somebody who already has an
    account, not a second call to action competing with the one that matters —
    so it sits beside the wordmark in the same weight as the step counter. */
@@ -2500,13 +1969,6 @@ h1.wayout__heroline {
 }
 @keyframes wayoutPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(47,125,79,.45) } 50% { box-shadow: 0 0 0 7px rgba(47,125,79,0) } }
 @media (prefers-reduced-motion: reduce) { .wayout__mic.is-on { animation: none } }
-
-/* ⚠️ A 1-to-10 row does not want the whole page. Letting the field group take the
-   full width was right for CHIPS, which wrap — a ten-cell scale just stretches,
-   and a scale whose cells are 170px apart is harder to read than one you can take
-   in at a glance. */
-.wayout__fields .wayout__scores,
-.wayout__fields .wayout__scorerow { max-width: 760px; }
 
 /* ⭐⭐ THE WAY BACK TO THE PLAN, at the top of every page that is not it.
    🔴 Daniel, on the move pages: "from this page and the previous one you should
@@ -2606,7 +2068,6 @@ h1.wayout__heroline {
 .wayout__pinreply:hover:not([disabled]) { border-color: var(--green); color: var(--green); background: #EDF3EE; }
 .wayout__pinreply[disabled] { border-color: var(--green); color: var(--green); background: #EAF3ED; cursor: default; }
 
-
 /* ═══ FINISHING ══════════════════════════════════════════════════════════
    ⭐⭐ Daniel: "finishing is great — there should be a completion
    congratulations when done, something exciting. But then a page asking you are
@@ -2674,33 +2135,6 @@ h1.wayout__heroline {
   .wayout__finished .wayout__lead { animation: none; }
   .wayout__finishedmark svg path { stroke-dashoffset: 0; }
 }
-
-/* ⚠️ THE OFFER CARD, ONCE THEY ARE ALREADY INSIDE. Same block, no longer a
-   pitch: it is the way back to the walkthrough they opened, so it drops to the
-   page's own surface instead of being the one dark door on it. */
-.wayout__offer--known {
-  background: var(--tint);
-  color: var(--ink);
-  border: 1px solid var(--line);
-}
-.wayout__offer--known .wayout__offerkick { color: var(--soft); }
-.wayout__offer--known h3,
-.wayout__offer--known .wayout__offerlead { color: var(--ink); }
-/* 🔴🔴 THE QUESTIONS WENT INVISIBLE. `.wayout__offerlist li` is `#F3EFE2` —
-   near-white, correct on the dark card this has always been. Flipping the card
-   to a light surface for people already inside recoloured the heading and the
-   lead and left the LIST behind, so three question rows rendered cream on cream.
-   Daniel: "blank now."
-   ⚠️ THE LESSON IS THE SHAPE, NOT THE COLOUR: inverting a container means
-   re-checking EVERY descendant that set a colour for the old ground, not the
-   ones you happened to think of. A partial inversion is worse than none,
-   because the half that worked hides the half that did not. */
-.wayout__offer--known .wayout__offerlist li {
-  color: var(--ink);
-  border-top-color: var(--line);
-}
-.wayout__offer--known .wayout__offerlist b { color: var(--ink); }
-.wayout__offer--known .wayout__offerlist li::before { color: #B8860B; }
 
 /* ═══ CHAPTER TWO — THE ONE DARK ROOM IN THE PRODUCT ══════════════════════
    🔴 Daniel: "it needs to be different, like entering a new level — not the
@@ -2816,32 +2250,6 @@ h1.wayout__heroline {
 .wayout__arcout b { color: var(--ink); }
 .wayout__arcout span { display: block; color: var(--soft); margin-top: 5px; line-height: 1.5; max-width: 52ch; }
 
-/* ⭐⭐ THE CHAPTER BAND — the marker that says this is not the first plan.
-   ⚠️ SUN, NOT GREEN. Green is the working colour of the whole product; the sun
-   accent is reserved for the few structural things, and which chapter you are
-   in is exactly that: rare, and about WHERE YOU ARE rather than what to do. */
-.wayout__chapterband {
-  display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
-  margin: 0 0 22px; padding: 13px 20px;
-  border-radius: 999px;
-  background: linear-gradient(97deg, rgba(255, 180, 58, .22), rgba(255, 180, 58, .07));
-  border: 1px solid rgba(214, 150, 40, .35);
-}
-.wayout__chapterband b {
-  font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
-  color: #9A6B10;
-}
-.wayout__chapterband span { font-size: 14px; color: var(--soft); }
-.wayout__chapterband a {
-  margin-left: auto; font-size: 14px; font-weight: 700;
-  color: #9A6B10; text-decoration: none; white-space: nowrap;
-}
-.wayout__chapterband a:hover { text-decoration: underline; }
-@media (max-width: 620px) {
-  .wayout__chapterband { border-radius: 16px; }
-  .wayout__chapterband a { margin-left: 0; }
-}
-
 /* ═══ THE RUNNING THREAD ══════════════════════════════════════════════════
    ⭐⭐ Daniel: "a chat part of it — a way to retain people." The shape he agreed
    to: not a chat box, a place to say what changed. See PlanThread.jsx for why
@@ -2920,34 +2328,6 @@ h1.wayout__heroline {
   text-decoration: underline; text-underline-offset: 3px;
 }
 .wayout__switch .wayout__linkbtn:hover { color: var(--ink); }
-
-/* ⚠️ QUIET, AND PRESENT ON EVERY PAGE. It is an exit, not an action — but a
-   product somebody is going to hand to a friend on their own laptop needs one
-   that can always be found, not one behind a menu. */
-.wayout__signout {
-  margin-left: auto; background: none; border: 0; font: inherit;
-  font-size: 13px; font-weight: 600; color: var(--soft);
-  cursor: pointer; padding: 6px 10px; border-radius: 999px;
-}
-.wayout__signout:hover { color: var(--green); background: #EDF3EE; }
-
-/* 🔴 "not lined up." The options under a move question are pills sized to their
-   own text, so four answers of different lengths make four different widths with
-   ragged edges down the column — which reads as a rendering fault rather than a
-   set of choices. These are ANSWERS TO ONE QUESTION, so they are a list, and a
-   list has one left edge and one right edge.
-   ⚠️ Only inside `wayout__askq`. Everywhere else chips flow inline as tags, and
-   that is right there — a row of short labels wrapping is a different object
-   from a stack of full sentences. */
-.wayout__askq .wayout__chips { flex-direction: column; align-items: stretch; gap: 10px; }
-.wayout__askq .wayout__chip {
-  width: 100%; text-align: left; border-radius: 14px; padding: 15px 20px;
-  line-height: 1.35;
-}
-@media (min-width: 760px) {
-  .wayout__askq .wayout__chips { max-width: 46rem; }
-}
-
 
 /* ═══ THE WAIT ════════════════════════════════════════════════════════════
    ⭐⭐ Chosen by Daniel from three built side by side: "A · Nothing but the
@@ -3038,7 +2418,6 @@ h1.wayout__heroline {
 .wayout__arcopen { margin: 0 0 12px; font-size: 14px; }
 .wayout__arcopen a { color: var(--green); font-weight: 700; text-decoration: none; }
 .wayout__arcopen a:hover { text-decoration: underline; }
-
 
 /* ⭐⭐ A VERSION OF THE PLAN — its own block in the thread, not another reply.
    Daniel: "if its more then one change it gets lost there is nothing
@@ -3298,8 +2677,6 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 }
 .wayout__progress li.is-done b { background: var(--green); border-color: var(--green); color: #fff; }
 .wayout__progress li.is-now b { border-color: var(--sun); background: #FFF3DA; color: var(--ink); }
-.wayout__progressmove { font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--ink); }
-.wayout__progress li.is-later .wayout__progressmove { color: var(--soft); font-weight: 600; }
 .wayout__progress li em { font-style: normal; font-size: 13px; color: var(--soft); }
 .wayout__progress li.is-done em { color: var(--green); font-weight: 600; }
 .wayout__progress li.is-now em { color: var(--sun-ink); font-weight: 700; }
@@ -3347,9 +2724,6 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 /* ⚠️ `.wayout__stat span` styles the caption (13px, soft) and was catching the
    number's own wrapper, shrinking "$7,400" to caption size. */
 .wayout__stat b .wayout__statnum { display: inline; font-size: inherit; color: inherit; }
-
-/* Earlier chapters, above this plan's moves in the progress strip. */
-.wayout__progressbefore { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .wayout__progresschapter p { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
 .wayout__progresschapter p b { font-weight: 800; }
 .wayout__progresschapter ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
@@ -3388,11 +2762,25 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
    numbers, what was crossed off and what was assumed stay, in black on white. */
 @media print {
   html, body, .wayout, .wayout__frame { background: #fff !important; }
-  .wayout__brand, .wayout__menu, .wayout__footer, .wayout__thread, .wayout__versions, .wayout__choose,
-  .wayout__choice, .wayout__planactions, .wayout__offer, .wayout__alert, .wayout__progresslink,
-  .wayout__rebuild, button, .wayout__grain, .wayout__aura, .wayout__twine { display: none !important; }
+  .wayout__brand,
+.wayout__menu,
+.wayout__footer,
+.wayout__thread,
+.wayout__versions,
+.wayout__choose,
+.wayout__choice,
+.wayout__planactions,
+.wayout__offer,
+.wayout__alert,
+.wayout__progresslink,
+.wayout__rebuild,
+button,
+.wayout__grain,
+.wayout__aura { display: none !important; }
   .wayout__r, .wayout__rise { animation: none !important; opacity: 1 !important; transform: none !important; }
-  .wayout__card, .wayout__note, .wayout__progress, .wayout__stat { box-shadow: none !important; break-inside: avoid; border: 1px solid #ccc; }
+  .wayout__card,
+.wayout__progress,
+.wayout__stat { box-shadow: none !important; break-inside: avoid; border: 1px solid #ccc; }
   .wayout__board { columns: 1 !important; }
   .wayout__frame { max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 12px !important;
     box-shadow: none !important; border-radius: 0 !important; min-height: 0 !important; }
@@ -3462,13 +2850,6 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 }
 .wayout__starthere span { font-weight: 600; }
 .wayout__starthere em { font-style: normal; font-weight: 400; color: var(--soft); margin-left: 8px; }
-.wayout__starting { margin-top: 22px; }
-.wayout__starting > .wayout__label { margin: 0 0 4px; }
-.wayout__setup .wayout__starting .wayout__stats { margin-top: 18px; }
-.wayout__hopeful {
-  margin: 16px 0 0; padding-left: 10px; border-left: 3px solid var(--green);
-  color: var(--green); font-size: 15px; line-height: 1.45; font-weight: 600;
-}
 
 /* The landing's sample plans, sized down to their card. */
 .wayout__heroplan .wayout__starthere { margin: 10px 0 0; font-size: 13px; gap: 8px; }
@@ -3476,8 +2857,6 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 .wayout__heroplan .wayout__starthere em { margin-left: 6px; }
 .wayout__heroplan .wayout__herostarting { margin: 14px 0 0; font-size: 12px; }
 .wayout__heroplan .wayout__herostarting + .wayout__stats { margin-top: 6px; }
-.wayout__credit { margin: 6px 0 0; color: var(--ink); font-size: 15px; line-height: 1.45; max-width: 46ch; }
-.wayout__carried { margin: 2px 0 8px; font-size: 13px; color: var(--green); font-weight: 600; }
 
 /* ── Sign in and create account ─────────────────────────────────────────────
    ⭐ 11 Oct, Daniel: "this seems old style", then "its super boring". Two
@@ -3539,26 +2918,6 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 
 /* ── People you invited (Invite.jsx, InviteConsent.jsx), 17 Oct 2026 ────── */
 .wayout__invitebtns { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 10px; }
-.wayout__invstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 22px 0; }
-.wayout__invstat { background: var(--tint); border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; }
-.wayout__invstat b { display: block; font-size: 28px; line-height: 1.1; color: var(--ink); }
-.wayout__invstat span { display: block; margin-top: 4px; font-size: 13px; color: var(--soft); }
-.wayout__invcard { border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 0 0 16px; background: var(--paper); }
-.wayout__invcard .wayout__label { display: block; margin-bottom: 6px; }
-.wayout__invearn b { font-size: 30px; color: var(--green); }
-.wayout__invlink { font-size: 15px; overflow-wrap: anywhere; color: var(--ink); margin: 4px 0; }
-.wayout__invform { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
-.wayout__invform .wayout__input { flex: 1 1 220px; min-width: 0; }
-.wayout__invfriends { list-style: none; margin: 12px 0 0; padding: 0; }
-.wayout__invfriends li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
-.wayout__invfriends em { color: var(--soft); font-style: normal; }
-.wayout__invfriends b { color: var(--green); font-size: 14px; white-space: nowrap; }
-@media (max-width: 560px) {
-  .wayout__invstats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-/* ⚠️ Not .wayout__offerfine: that one is pale text for the dark offer box and
-   measured nearly invisible on these light cards. */
-.wayout__invfine { margin: 8px 0 12px; font-size: 14px; line-height: 1.5; color: var(--soft); }
 
 /* ── The path (31 Oct 2026) ─────────────────────────────────────────────────
    ⭐ Brighter than the rest of the product on purpose. Daniel on the mock-up:
@@ -3857,7 +3216,7 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 .wayout__q2mic { position: relative; display: flex; gap: 8px; align-items: flex-start; }
 .wayout__q2mic > :first-child { flex: 1; min-width: 0; }
 .wayout__q2row p.is-hand { font-family: Caveat, cursive; font-size: 24px; font-weight: 600; line-height: 1.15; }
-.wayout__q2 h1 mark, .wayout__q2 h1 .wayout__mk { font: inherit; }
+.wayout__q2 h1 mark { font: inherit; }
 .wayout__q2go[disabled] { opacity: .6; cursor: default; }
 /* Shared screens: quick related questions together (2 Nov 2026). */
 .wayout__q2part + .wayout__q2part { margin-top: 26px; padding-top: 22px; border-top: 2px dashed #F1EBDD; }
@@ -3903,7 +3262,6 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 .wayout__p2first { margin: 4px 0 0; font-weight: 700; font-size: 15px; }
 .wayout__p2first b { color: var(--p-amber-d); }
 .wayout__p2calm { margin: 0; font-size: 13px; font-weight: 700; color: var(--p-muted); }
-.wayout__p2more { justify-self: center; font-weight: 800; color: var(--p-muted); }
 
 .wayout__p2route { display: flex; align-items: center; max-width: 760px; margin: 42px auto 0; }
 .wayout__p2route span { flex: none; display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 10px; border-radius: 999px; font-weight: 900; font-size: 13px; color: #fff; }
@@ -3939,20 +3297,15 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 .wayout__p2dest b { font-size: 12px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--p-green-d); }
 .wayout__p2dest p { margin: 8px auto 4px; max-width: 680px; font-family: Caveat, cursive; font-size: 30px; line-height: 1.15; font-weight: 600; }
 .wayout__p2dest small { font-weight: 700; color: var(--p-muted); }
-.wayout__p2progress { margin-top: 22px; }
 
 .wayout__p2section { margin-top: 48px; }
 .wayout__p2section h2 { margin: 0 0 6px; font-size: 24px; font-weight: 900; letter-spacing: -.01em; }
 .wayout__p2lead { margin: 0 0 16px; color: var(--p-muted); font-weight: 600; }
-.wayout__p2stats { display: block; }
-.wayout__p2stat { background: #fff; border-radius: 18px; padding: 20px 22px; box-shadow: 0 4px 0 var(--p-line); }
 .wayout__p2figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 /* ⚠️ `> span`: the number inside <b> is a span too, and the bare rule shrank it to 14px. */
 .wayout__p2figs > div > span { display: block; font-size: 14px; font-weight: 800; color: var(--p-muted); }
 .wayout__p2figs b { display: block; margin: 4px 0 0; font-size: 38px; font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .wayout__p2figs .is-hard b { color: var(--p-coral); }
-.wayout__p2stat em { display: block; margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--p-line); font-style: normal; font-size: 15px; color: var(--p-muted); font-weight: 700; }
-.wayout__p2hope { margin: 14px 0 0; font-weight: 800; color: var(--p-green-d); }
 
 .wayout__p2fold { margin-top: 12px; background: #fff; border-radius: 18px; box-shadow: 0 4px 0 var(--p-line); overflow: hidden; }
 .wayout__p2fold summary { list-style: none; cursor: pointer; padding: 18px 20px; font-weight: 900; font-size: 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -4091,9 +3444,6 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 .wayout__i2link button { border: 0; background: var(--p-sky); color: #fff; border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 900; font-size: 14px; box-shadow: 0 3px 0 var(--p-sky-d); cursor: pointer; }
 .wayout__i2code { margin: 12px 0 0 !important; font-size: 15px; font-weight: 700; color: var(--p-muted); }
 .wayout__i2code b { color: var(--ink); background: #FFF1D6; border-radius: 8px; padding: 2px 8px; font-family: ui-monospace, Menlo, monospace; }
-.wayout__i2msg { margin-top: 12px; }
-.wayout__i2msg summary { cursor: pointer; font-weight: 800; color: var(--p-sky-d); text-decoration: underline; text-underline-offset: 3px; }
-.wayout__i2msg blockquote { margin: 10px 0; background: #FFFAF0; border: 2px solid var(--p-line); border-radius: 14px; padding: 12px 14px; font-weight: 600; white-space: pre-wrap; }
 .wayout__i2row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .wayout__i2row .wayout__input { flex: 1; min-width: 0; margin: 0; }
 .wayout__i2btn { border: 0; border-radius: 14px; padding: 11px 16px; font: inherit; font-weight: 900; font-size: 15px; background: var(--p-green); color: #fff; box-shadow: 0 4px 0 var(--p-green-d); cursor: pointer; }
@@ -4348,7 +3698,6 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 .wayout__page .wayout__cut + .wayout__lead, .wayout__leftalone + .wayout__lead { margin-top: 26px; }
 .wayout .wayout__legal ul { list-style: disc; }
 .wayout .wayout__pageh1 + .wayout__lead { margin-top: 12px; max-width: 60ch; }
-.wayout .wayout__reset .wayout__notice { margin: 0; }
 
 /* White words on amber, coral and sky were 1.8 to 3.0:1. Dark words are 5:1 or better. */
 .wayout .wayout__p2go { color: #1C2719; }

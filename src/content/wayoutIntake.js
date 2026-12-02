@@ -993,6 +993,4 @@ export const WAYOUT_OPEN = {
   cta: 'See the plan',
 }
 
-export const REFLECT_AFTER = WAYOUT_SCREENS.filter(s => s.reflectAfter).map(s => s.id)
-
 export const WAYOUT_TOTAL_SCREENS = WAYOUT_SCREENS.length

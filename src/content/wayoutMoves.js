@@ -828,20 +828,6 @@ export const WAYOUT_MOVES = [
 ]
 
 /**
- * Assets that pair with a cold-winter move, so the map never leaves a hole in
- * December (SPEC §9). Used to check the model's output, not to build it — the
- * acceptance check is "an outdoor move 1 in a cold climate always sees a winter
- * pairing", and a check that reads the same list the generator read would
- * always pass.
- */
-export const WINTER_PAIRS = WAYOUT_MOVES.filter(m =>
-  m.climateTags.includes('cold-winter-pair'),
-).map(m => m.key)
-
-/** Moves that must carry a "talk to a professional" note when chosen. */
-export const NEEDS_PROFESSIONAL = WAYOUT_MOVES.filter(m => m.needsProfessional)
-
-/**
  * The library, flattened for the prompt. Sent as stableContext so it sits
  * inside the cached prefix — it is identical on every call, and paying to
  * write it once per person instead of once per request is the difference

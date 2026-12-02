@@ -104,12 +104,6 @@ export const WAYOUT_MAP_LABEL = 'your plan'
 export const WAYOUT_TAGLINE = 'You know your situation. Let’s sort out the order.'
 
 /**
- * The internal slug. Routes, table names, prompt keys, Stripe metadata.
- * ⚠️ NEVER shown to a user, and never changed when the name changes.
- */
-export const WAYOUT_SLUG = 'wayout'
-
-/**
  * ⭐⭐ ITS OWN DOMAIN, bought 25 Sep. Used for og:url and og:image so a link
  * preview points at Unstuck Map rather than at the domain it happens to share
  * a Netlify site with today.

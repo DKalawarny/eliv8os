@@ -312,19 +312,6 @@ export const DIAGNOSTIC_QUESTIONS = [
 ]
 
 /**
- * ⭐ The one place to write on the free side. Daniel: "there is no where to
- * write in depth about your situation" — true of the diagnostic, where every
- * answer was a tap. Optional, one line, and it is what the result screen can
- * actually speak to.
- */
-export const DIAGNOSTIC_NOTE = {
-  question: 'Anything else we should know?',
-  label: 'In a sentence, what’s actually going on?',
-  placeholder: 'Sold a business, economy turned, five kids, new job abroad…',
-  hint: 'Optional. The longer questions later go into more detail.',
-}
-
-/**
  * ⭐⭐ WHERE THEY ARE. Daniel: "maybe we should ask where they live so it can
  * adjust accordingly, also it's good for knowing who's coming to the page."
  *

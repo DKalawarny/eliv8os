@@ -199,7 +199,6 @@ export function PathView({ path, state, headline = '', gap = null, onState, move
   const now = nowProp ?? new Date()
 
   const steps = allSteps(path)
-  const today = currentStep(path, state, now)
   const saved = savedPerMonth(state)
   const left = gap ? Math.max(0, gap - saved) : null
   const doneCount = steps.filter(s => ['done', 'tried'].includes(state[s.id]?.s)).length

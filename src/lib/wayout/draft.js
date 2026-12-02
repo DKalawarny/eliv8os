@@ -93,12 +93,6 @@ export function clearDraft() {
   try { localStorage.removeItem(KEY) } catch { /* nothing to do about it */ }
 }
 
-/** Is there anything worth carrying into an account? */
-export function draftHasAnswers() {
-  const d = loadDraft()
-  return !!d && Object.keys(d.answers ?? {}).length > 0
-}
-
 /**
  * ⭐⭐ THE HAND-OFF: "I just finished the questions in this tab and was sent to
  * make an account." Set by the intake at that exact moment, in sessionStorage —

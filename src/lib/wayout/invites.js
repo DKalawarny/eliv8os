@@ -98,12 +98,6 @@ export async function answerReferral(show) {
   if (error) throw new Error('That did not save. Try again in a moment.')
 }
 
-export async function mainInviteCode() {
-  const { data, error } = await supabase.rpc('wayout_invite_main')
-  if (error) return null
-  return data ?? null
-}
-
 export async function createInvite(label) {
   const { data, error } = await supabase.rpc('wayout_invite_create', { p_label: label })
   if (error) throw new Error(error.message?.includes('200 links') ? error.message : 'That link did not save. Try again in a moment.')
