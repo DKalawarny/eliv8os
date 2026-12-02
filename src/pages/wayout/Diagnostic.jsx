@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabase'
 import { loadDraft, saveDraft } from '../../lib/wayout/draft'
 import PlanSoFar from './PlanSoFar'
 import { DIAGNOSTIC_OPENING, DIAGNOSTIC_QUESTIONS, PATHS, choosePath, whyNot, pathCopy } from '../../content/wayoutDiagnostic'
-import { WAYOUT_HOME, WAYOUT_INTAKE, timeLine } from '../../lib/wayout/brand'
+import { WAYOUT_BASE, WAYOUT_HOME, WAYOUT_INTAKE, WAYOUT_REST_TIME, timeLine } from '../../lib/wayout/brand'
 import { tidyQuote } from '../../lib/wayout/tidyQuote'
 import { WAYOUT_PAYMENTS_LIVE } from '../../lib/wayout/pricing'
 import { Marked } from '../../lib/wayout/marked.jsx'
@@ -82,6 +82,15 @@ export default function Diagnostic() {
    * detail belongs, and a paragraph typed here would be read as the whole
    * situation when it is one corner of it.
    */
+  // Somebody signed in with a plan was asked six questions and then sent to the
+  // plan they already had, their answers unused (Daniel, 1 Dec 2026).
+  const [plan, setPlan] = useState(null)
+  useEffect(() => {
+    let gone = false
+    import('../../lib/wayout/session').then(m => m.existingPlan()).then(p => { if (!gone) setPlan(p) }).catch(() => {})
+    return () => { gone = true }
+  }, [])
+
   const [otherOpen, setOtherOpen] = useState(false)
   const [otherLen, setOtherLen]   = useState(0)
 
@@ -211,6 +220,7 @@ export default function Diagnostic() {
     finish(next)
   }
 
+  if (plan && step === 0 && !done) return <HasPlan plan={plan} />
   if (done) return <Result answers={answers} note={theirWords(answers)} />
 
 
@@ -460,14 +470,6 @@ function Result({ answers, note }) {
           <mark>{path.name}</mark> is the one that fits.
         </h1>
         <p className="wayout__lead wayout__rise wayout__r2">{path.lead}</p>
-        {/* ⭐⭐ THE REASONING, AND IT STAYS ABOVE THE BUTTON. This is the only
-            thing on the screen that ANSWERS the verdict rather than announcing
-            it — "adding income costs hours you said you don't have; subtracting
-            costs none and starts this week". Daniel's "not enough to give any
-            clear direction" is answered here or nowhere, so it is not something
-            to move below the fold for the sake of a shorter first screen. The
-            type scale gave the room instead — see .wayout__verdict. */}
-        <p className="wayout__body wayout__rise wayout__r2">{path.body}</p>
 
         {/* ⭐⭐ THE WAY ON, ABOVE THE FOLD AND DIRECTLY UNDER THE VERDICT.
             🔴 AND THE LINK ITSELF WAS BROKEN ON THE PRODUCT'S OWN DOMAIN. It
@@ -484,8 +486,9 @@ function Result({ answers, note }) {
           className="wayout__btn wayout__rise wayout__r3"
           style={{ textDecoration: 'none', textAlign: 'center', boxSizing: 'border-box' }}
         >
-          Keep going, next question
+          Keep going
         </Link>
+        <p className="wayout__nextline">Next: more questions, {WAYOUT_REST_TIME}. Then you get your three moves.</p>
         {/* 🔴 "Nothing you just answered gets asked twice." — Daniel: "pointless
             to say." He is right: it reassures against a fear nobody has yet, and
             a product that says it will not waste your time is spending your time
@@ -501,44 +504,46 @@ function Result({ answers, note }) {
           </div>
         )}
 
-        {/* ⭐ Naming what does NOT fit, and why, is the part that earns the next
-            click. A result screen that only praises the chosen path reads as a
-            horoscope — and "crossed off, on purpose" is the same move the plan
-            makes, so this is an honest sample of the product rather than an
-            advert for it. */}
-        {/* ⭐⭐ THE REVEAL THE RAIL HAS BEEN SETTING UP. The same four cards that
-            sat under every question, three now crossed off with the actual
-            reason. Showing them for the first time HERE would make this a result
-            screen; having watched them for six questions makes it a conclusion. */}
-        <div className="wayout__rail" style={{ marginTop: 26 }}>
-          <p className="wayout__raill">Yours, and why not the other three</p>
-          <div className="wayout__rails">
-            {Object.entries(PATHS).map(([k, p], i) => {
-              const out = k !== key
-              const why = others.find(o => o.name === p.name)?.why
-              return (
-                <div className={`wayout__p wayout__rise wayout__r${Math.min(i + 3, 7)} ${out ? 'is-out' : 'is-win'}`} key={k}>
-                  <b>{p.name}</b>
-                  <s>{out ? why : path.lead}</s>
-                  {!out && <span className="wayout__ptag">Yours</span>}
-                </div>
-              )
-            })}
+        {/* ⭐ The four paths, with the reason each other one does not fit, for
+            anybody who wants it. Folded (1 Dec 2026): open on the page it read
+            as an ending, right under a button that says there is more. */}
+        <details className="wayout__whyone">
+          <summary>Why this one?</summary>
+          <p className="wayout__body">{path.body}</p>
+          <div className="wayout__rail">
+            <p className="wayout__raill">Yours, and why not the other three</p>
+            <div className="wayout__rails">
+              {Object.entries(PATHS).map(([k, p], i) => {
+                const out = k !== key
+                const why = others.find(o => o.name === p.name)?.why
+                return (
+                  <div className={`wayout__p wayout__rise wayout__r${Math.min(i + 3, 7)} ${out ? 'is-out' : 'is-win'}`} key={k}>
+                    <b>{p.name}</b>
+                    <s>{out ? why : path.lead}</s>
+                    {!out && <span className="wayout__ptag">Yours</span>}
+                  </div>
+                )
+              })}
+            </div>
           </div>
-        </div>
+        </details>
+      </div>
+    </WayoutShell>
+  )
+}
 
-        {/* ⭐ Daniel: the result should also ask HOW they'd want to get there.
-            These are the questions the free side can pose without answering, and
-            naming them is what makes the next fifteen minutes feel worth it.
-            ⚠️ BELOW THE BUTTON ON PURPOSE. Above it, a list of what the thing
-            does not know reads as an apology for the verdict it just gave. */}
-        <h3 className="wayout__label">What the questions ahead settle</h3>
-        <ul className="wayout__list">
-          <li>How you’d actually <b>want</b> to get there, and what you’d refuse to do.</li>
-          <li>What “enough” is for you, as a number or as a week.</li>
-          <li>What you’ve already tried, and why it stopped.</li>
-          <li>Who else this has to work for.</li>
-        </ul>
+/** Signed in, with a plan already. Two honest ways on, instead of six taps that went nowhere. */
+function HasPlan({ plan }) {
+  const edit = plan.chapter > 1 ? `${WAYOUT_BASE}/chapter?edit=1` : `${WAYOUT_INTAKE}?edit=1`
+  return (
+    <WayoutShell title="You already have a plan" wide canonicalPath="/wayout/start">
+      <div className="wayout__ask2 wayout__verdict">
+        <h1 className="wayout__bigq">You already have a plan.</h1>
+        <p className="wayout__lead">Pick up where you left off, or change your answers if something is different now.</p>
+        <div className="wayout__twoways">
+          <Link className="wayout__btn" to={`${WAYOUT_BASE}/plan`}>Open my plan</Link>
+          <Link className="wayout__btn is-soft" to={edit}>Update my answers</Link>
+        </div>
       </div>
     </WayoutShell>
   )

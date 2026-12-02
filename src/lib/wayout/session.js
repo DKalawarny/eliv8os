@@ -79,6 +79,22 @@ async function ensureProfile(user) {
 // ── Persistence ─────────────────────────────────────────────────────────────
 
 /**
+ * Does the signed-in person already have a plan? Read only: never creates a
+ * session. Null when signed out, on any error, or when there is no plan yet.
+ */
+export async function existingPlan() {
+  try {
+    const { data } = await supabase.auth.getSession()
+    const uid = data?.session?.user?.id
+    if (!uid) return null
+    const { data: s } = await supabase.from('wayout_sessions')
+      .select('id, chapter, map').eq('user_id', uid)
+      .order('created_at', { ascending: false }).limit(1).maybeSingle()
+    return s?.map ? { id: s.id, chapter: s.chapter ?? 1 } : null
+  } catch { return null }
+}
+
+/**
  * The person's current session, or a new draft.
  *
  * Deliberately returns the most recent rather than enforcing one per user: the

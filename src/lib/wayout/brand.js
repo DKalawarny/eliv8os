@@ -203,6 +203,8 @@ export const WAYOUT_INTAKE = onOwnDomain() ? '/questions' : '/wayout'
  * one thing this product cannot afford.
  */
 export const WAYOUT_TOTAL_TIME = 'about twenty minutes'
+/** What is left after the six taps. Matches "minutes left" on the first question after them. */
+export const WAYOUT_REST_TIME = 'about 16 minutes'
 
 /**
  * 🔴🔴 LEADING WITH "THREE MINUTES" WAS A BAIT-AND-SWITCH IN A PRODUCT THAT HAS
