@@ -152,6 +152,26 @@ export function untilFor(step, now = new Date()) {
 }
 
 /**
+ * A move marked done on the plan shows its steps as done here too (Daniel,
+ * 2 Dec 2026), and unmarking it takes back only those ticks. A step they
+ * touched after marking the move keeps what they chose.
+ */
+export function withDoneMoves(path, state = {}, progress = null) {
+  if (!progress) return state
+  const next = { ...state }
+  for (const part of path?.parts ?? []) {
+    const at = progress.doneAt?.[part.move]
+    for (const { id } of part.steps) {
+      const st = next[id]
+      if (at) {
+        if (!isDone(next, id) && (!st || new Date(st.at ?? 0) < new Date(at))) next[id] = { s: 'done', via: 'move', at }
+      } else if (st?.via === 'move') delete next[id]
+    }
+  }
+  return next
+}
+
+/**
  * The monthly gap their plan named, if it named one in their own numbers
  * ("The gap to close: $300/mo"). Null otherwise; the path then counts money
  * back without a target.

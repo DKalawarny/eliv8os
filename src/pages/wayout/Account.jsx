@@ -62,7 +62,13 @@ export default function Account() {
       const out = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(out.error || 'That did not go through.')
       clearDraft()
-      if (!out.keptLogin) await supabase.auth.signOut()
+      if (!out.keptLogin) {
+        // Signing out closes this page, so the goodbye is shown on the sign-in
+        // page. A fresh load, because the sign-out redirect would win otherwise.
+        await supabase.auth.signOut().catch(() => {})
+        window.location.replace(`${WAYOUT_BASE}/enter?deleted=1`)
+        return
+      }
       setDone(out)
     } catch (e) {
       setErr(e.message)
@@ -76,9 +82,7 @@ export default function Account() {
       <WayoutShell title="Deleted" home>
         <p className="wayout__q">Your plans are deleted.</p>
         <p className="wayout__lead">
-          {done.keptLogin
-            ? `Every ${WAYOUT_NAME} plan, version and walkthrough is gone. Your login still works, because you also use it for your Eliv8 OS business. That was not touched.`
-            : `Every plan, version and walkthrough is gone, and so is your account. Thank you for using ${WAYOUT_NAME}.`}
+          Every {WAYOUT_NAME} plan, version and walkthrough is gone. Your login still works, because you also use it for your Eliv8 OS business. That was not touched.
         </p>
       </WayoutShell>
     )

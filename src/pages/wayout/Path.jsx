@@ -6,11 +6,11 @@ import WayoutShell from './WayoutShell'
 import CrisisHelp from './CrisisHelp'
 import { WAYOUT_BASE } from '../../lib/wayout/brand'
 import {
-  loadOrCreateSession, generatePath, savePath, savePathState, markMoveDone,
+  loadOrCreateSession, generatePath, savePath, savePathState, markMoveDone, loadProgress,
   loadPlaybook, generateMoveQuestions, generatePlaybook, savePlaybook, playbookIsStale, wantPlaybook,
 } from '../../lib/wayout/session'
 import {
-  pathIsStale, stepForMove, allSteps, currentStep, stepStatus, blockedBy, savedPerMonth, monthlyGap,
+  pathIsStale, withDoneMoves, stepForMove, allSteps, currentStep, stepStatus, blockedBy, savedPerMonth, monthlyGap,
   parseAmount, partIsFinished, untilFor, cheer, pickFresh, DONE_LINES,
 } from '../../lib/wayout/path'
 import { tick, buzz } from '../../lib/wayout/feedback'
@@ -51,9 +51,12 @@ export default function Path() {
         if (cancelled) return
         if (!s.map?.moves?.length) { navigate(`${WAYOUT_BASE}/plan`, { replace: true }); return }
         setSession(s)
+        // Never in the way: without it the path simply shows its own ticks.
+        const progress = await loadProgress(s.id).catch(() => null)
+        if (cancelled) return
         if (s.path && !pathIsStale(s.path, s.map)) {
           setPath(s.path)
-          setState(s.path_state ?? {})
+          setState(withDoneMoves(s.path, s.path_state ?? {}, progress))
           return
         }
         // Same guard as the plan page: in dev the effect runs twice, and
@@ -65,7 +68,7 @@ export default function Path() {
         if (cancelled) return
         if (!written?.crisis) await savePath(s.id, written)
         setPath(written)
-        setState({})
+        setState(withDoneMoves(written, {}, progress))
       } catch (err) {
         if (!cancelled) setError(humanError(err) || 'That did not come through. Try again in a moment.')
       } finally {

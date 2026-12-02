@@ -70,7 +70,7 @@ export function InviteCodeBox() {
     setBusy(true); setMsg('')
     try {
       const out = await claimCode(code)
-      if (out === 'ok') { setDone(true); setMsg(WAYOUT_REFERRAL_LIVE ? 'Done. Your discount is on your account.' : 'Done. They will see that you joined.') }
+      if (out === 'ok') { setDone(true); setMsg(WAYOUT_REFERRAL_LIVE ? 'Done. Your discount is on your account.' : 'Done. They will see that someone joined, but not your name unless you say so.') }
       else if (out === 'own') setMsg('That is your own code. Send it to someone else.')
       else if (out === 'already') { setDone(true); setMsg('You are already linked to someone who invited you.') }
       else if (out === 'too_late') setMsg(`A code can only be added in an account’s first ${WAYOUT_CODE_DAYS} days.`)

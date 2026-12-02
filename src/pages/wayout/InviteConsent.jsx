@@ -23,8 +23,8 @@ export default function InviteConsent() {
     try {
       await answerReferral(show)
       setDone(show
-        ? `Done. ${ref.from || 'They'} can see that you joined, and nothing else. You can change this any time from the menu.`
-        : 'Done. Nobody will see that you joined.')
+        ? `Done. ${ref.from || 'They'} can see your first name and whether you have made a plan, and nothing else. You can change this any time from the menu.`
+        : 'Done. They see that someone joined, but not your name.')
     } catch (e) { setErr(e.message) }
   }
 
@@ -35,7 +35,7 @@ export default function InviteConsent() {
       {done ? <p role="status">{done}</p> : (
         <>
           <span className="wayout__offerkick">{ref.from ? `${ref.from} sent you here` : 'Someone sent you here'}</span>
-          <p>Can {who} see that you joined? They would see your first name and whether you have made a plan. Never your answers, your numbers or your plan.</p>
+          <p>Can {who} see that it was you who joined? They would see your first name and whether you have made a plan. Never your answers, your numbers or your plan.</p>
           <div className="wayout__invitebtns">
             <button type="button" className="wayout__again" onClick={() => answer(true)}>Yes, they can see</button>
             <button type="button" className="wayout__again" onClick={() => answer(false)}>No, keep it private</button>

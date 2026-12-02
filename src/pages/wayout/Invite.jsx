@@ -216,7 +216,7 @@ export default function Invite() {
         {ref && (
           <section className="wayout__i2card">
             <h2>{ref.from ? `${ref.from} sent you here` : 'Someone sent you here'}</h2>
-            <p>{ref.show ? `${ref.from || 'They'} can see your first name and whether you have made a plan.` : 'They cannot see that you joined.'}</p>
+            <p>{ref.show ? `${ref.from || 'They'} can see your first name and whether you have made a plan.` : 'They see that someone joined, but not your name.'}</p>
             <button type="button" className="wayout__i2quiet" onClick={() => changeShow(!ref.show)}>
               {ref.show ? 'Keep it private instead' : 'Let them see'}
             </button>

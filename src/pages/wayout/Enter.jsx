@@ -259,6 +259,18 @@ export default function Enter() {
     }
   }
 
+  if (params.get('deleted')) {
+    return (
+      <WayoutShell title="Account deleted" wide home>
+        <div className="wayout__page">
+          <h1>Your account is deleted.</h1>
+          <p className="wayout__lead">Every plan, version and walkthrough is gone, and so is your login. Thank you for using {WAYOUT_NAME_TITLE}.</p>
+          <a className="wayout__btn wayout__btnauto" style={{ display: 'inline-block' }} href={WAYOUT_BASE || '/'}>Go to the start</a>
+        </div>
+      </WayoutShell>
+    )
+  }
+
   if (sent) {
     return (
       <WayoutShell title="Check your email">
