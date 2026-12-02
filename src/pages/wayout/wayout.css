@@ -4225,3 +4225,21 @@ html:has(.wayout), body:has(.wayout) { background: #F5F1E6; }
 .wayout__verdict .wayout__p.is-win { border-color: var(--p-green); background: var(--p-green-soft); box-shadow: 0 4px 0 var(--p-green); transform: none; }
 .wayout__verdict .wayout__p.is-win b, .wayout__verdict .wayout__ptag { color: #0E6B31; }
 .wayout__verdict .wayout__p.is-win s { color: var(--ink); }
+/* Proportions measured against .wayout__q2 and .wayout__path (1 Dec 2026).
+   Path node: 76px, 4px ring, 7px edge, 7px trail. The small nodes keep that ratio. */
+.wayout .wayout__ask2--calm h1.wayout__bigq { font-size: clamp(26px, 3.6vw, 52px); line-height: 1.1; max-width: 20ch; }
+.wayout__ask2--calm .wayout__chip { font-size: 15px; padding: 11px 16px; }
+.wayout__ask2--calm .wayout__hint { font-size: 15px; margin-top: 18px; }
+.wayout__ask2--calm .wayout__back { width: 44px; height: 44px; font-size: 18px; }
+.wayout__ask2--calm .wayout__nav .wayout__btn { padding: 17px; }
+.wayout__ask2--calm .wayout__nav { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+@media (min-width: 1100px) { .wayout__ask2--calm.wayout__ask2--sheet > .wayout__nav { grid-column: 1; } }
+.wayout__ask2--calm .wayout__sheet { box-shadow: 0 4px 0 var(--p-line); }
+.wayout__ask2--calm .wayout__trailrow::before { left: 12px; width: 4px; }
+.wayout__ask2--calm .wayout__stones { justify-content: flex-start; gap: 40px; max-width: none; }
+.wayout__ask2--calm .wayout__stones::before { display: none; }
+.wayout__ask2--calm .wayout__stones b { border-width: 3px; box-shadow: 0 4px 0 var(--p-amber-d); }
+.wayout__ask2--calm .wayout__stones b + b::before {
+  content: ''; position: absolute; left: -36px; top: 50%; width: 25px; height: 5px; margin-top: -2px;
+  background: radial-gradient(circle at 2.5px 2.5px, #D9CDB0 2.4px, transparent 2.6px) 0 0 / 10px 5px repeat-x;
+}
