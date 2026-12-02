@@ -358,6 +358,26 @@ async function alertCapReached(admin: ReturnType<typeof serviceClient>, user: { 
   })
 }
 
+/** One email a day when the whole product's ceiling stops new plans. Never blocks. */
+async function alertCeiling(admin: ReturnType<typeof serviceClient>) {
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+  const { count, error } = await admin.from('ops_events').select('id', { count: 'exact', head: true })
+    .eq('kind', 'wayout_ceiling').gte('created_at', since)
+  if (error || count) return
+  const { error: insErr } = await admin.from('ops_events').insert({ kind: 'wayout_ceiling', detail: 'Daily AI ceiling reached' })
+  if (insErr) return
+  const key  = Deno.env.get('RESEND_API_KEY')
+  const from = Deno.env.get('RESEND_FROM')
+  const to   = Deno.env.get('WAYOUT_ALERT_EMAIL') ?? 'dkalawarny@hotmail.com'
+  if (!key || !from) return
+  await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from, to, subject: 'Unstuck Map: the daily AI limit was reached',
+      text: 'New plans are paused until some of the last 24 hours rolls off. Check whether these are real people before raising WAYOUT_DAILY_CEILING_USD.' }),
+  })
+}
+
 const KIND_DAILY_CAP: Record<string, number> = {
   'wayout:choose': 2,
 }
@@ -657,7 +677,10 @@ Deno.serve(async (req) => {
       WAYOUT_CHOOSE_PROMPT: { toolId: 'wayout', kind: 'choose' },
     }
     const pinned   = body.promptKey ? PINNED[body.promptKey] : undefined
-    const toolId   = pinned?.toolId ?? body.toolId ?? 'untagged'
+    // 🔴 2 Dec 2026: an Unstuck prompt sent with another toolId skipped the $5
+    // cap and the daily ceiling. The prompt decides, never the caller.
+    const isWayout = body.promptKey?.startsWith('WAYOUT_') ?? false
+    const toolId   = pinned?.toolId ?? (isWayout ? 'wayout' : body.toolId) ?? 'untagged'
     const kind     = pinned?.kind   ?? body.kind   ?? 'generate'
     // Clamped. An unbounded max_tokens makes any single request arbitrarily
     // expensive, which defeats a spend cap that can only measure after the fact.
@@ -701,6 +724,9 @@ Deno.serve(async (req) => {
       // ⭐ UNSTUCK MAP, AT ITS ALLOWANCE: a sentence a person can live with, and
       // an email to Daniel. The default message ("Monthly spend cap of $5.00
       // reached ($5.02 used)") showed our costs and read like a bill.
+      if (code === 'wayout_ceiling') {
+        alertCeiling(admin).catch(e => console.error('[claude] ceiling alert failed', e))
+      }
       if (toolId === 'wayout' && (code === 'spend_cap_exceeded' || code === 'daily_limit_exceeded')) {
         alertCapReached(admin, user, code).catch(e => console.error('[claude] cap alert failed', e))
         return json({ error: wayoutAllowanceMessage(code), code }, 429)
@@ -709,6 +735,15 @@ Deno.serve(async (req) => {
         { error: (err as Error).message, code },
         429,
       )
+    }
+
+    // 🔴 A caller's own instructions (no promptKey) made this a free general AI
+    // for any throwaway account. Only an account with a real Eliv8 business may
+    // (the newsletter). Unstuck never sends any.
+    if (!body.promptKey) {
+      const { count, error: bizErr } = await admin.from('business_profiles')
+        .select('company_id', { count: 'exact', head: true }).eq('company_id', user.companyId)
+      if (bizErr || !count) return json({ error: 'That is not available on this account.', code: 'prompt_required' }, 403)
     }
 
     const system = buildSystem(body)
