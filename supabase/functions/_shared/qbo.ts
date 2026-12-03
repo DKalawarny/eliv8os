@@ -249,6 +249,14 @@ function extractRows(node: Record<string, unknown>, depth: number, out: Normalis
         const amount = parseAmount(summary.ColData[summary.ColData.length - 1]?.value ?? '')
         if (label) out.push({ label, amount, depth })
       }
+    } else if (!colData?.length && summary?.ColData) {
+      // 🔴 2 Dec 2026: a section with only a total (Gross Profit, Net Operating
+      // Income, Net Income, or an empty Income) was dropped. Solomon never saw
+      // the month's net income and quoted the balance sheet's year to date
+      // figure as the month's profit. A blank total is QuickBooks' zero.
+      const label  = summary.ColData[0]?.value ?? ''
+      const amount = parseAmount(summary.ColData[summary.ColData.length - 1]?.value ?? '') ?? 0
+      if (label) out.push({ label, amount, depth })
     }
   }
 }
@@ -289,7 +297,15 @@ export function normaliseReport(
 
   // Render the text summary. Dot-leader table — readable in monospace AND in
   // Claude's eyes; indentation conveys hierarchy.
-  const title = `=== ${reportName} · ${startDate ?? '?'} – ${endDate ?? '?'} ===`
+  // A balance sheet is one day, not a period, and its Net Income line is the
+  // fiscal year so far. Said in the text so it is never read as the month's.
+  const isBalanceSheet = reportName === 'Balance Sheet'
+  const title = isBalanceSheet
+    ? `=== ${reportName} · as of ${endDate ?? '?'} ===`
+    : `=== ${reportName} · ${startDate ?? '?'} – ${endDate ?? '?'} ===`
+  if (isBalanceSheet) {
+    for (const l of lines) if (l.label === 'Net Income') l.label = 'Net Income (fiscal year to date, not this month)'
+  }
   const body  = lines.map(l => {
     const indent = '  '.repeat(l.depth)
     const amount = l.amount === null ? '' : formatAmount(l.amount)
