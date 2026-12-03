@@ -305,6 +305,11 @@ export function normaliseReport(
     : `=== ${reportName} · ${startDate ?? '?'} – ${endDate ?? '?'} ===`
   if (isBalanceSheet) {
     for (const l of lines) if (l.label === 'Net Income') l.label = 'Net Income (fiscal year to date, not this month)'
+    // Added up here, because Solomon once called Total Current Assets "liquid",
+    // which counts inventory and unpaid invoices as cash.
+    const amt = (label: string) => lines.find(l => l.label === label)?.amount ?? null
+    const bank = amt('Total Bank Accounts')
+    if (bank !== null) lines.push({ label: 'CASH (bank accounts plus undeposited funds; no inventory, no unpaid invoices)', amount: bank + (amt('Undeposited Funds') ?? 0), depth: 0 })
   }
   const body  = lines.map(l => {
     const indent = '  '.repeat(l.depth)

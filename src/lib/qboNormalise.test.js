@@ -24,4 +24,10 @@ describe('QuickBooks reports as Solomon reads them', () => {
     expect(text).not.toContain('2026-10-01')
     expect(text).toContain('Net Income (fiscal year to date, not this month)')
   })
+  it('adds up cash without inventory or unpaid invoices', () => {
+    const row = (value, v) => ({ type: 'Data', ColData: [{ value }, { value: v }] })
+    const { lines } = normaliseReport('Balance Sheet', { Rows: { Row: [row('Total Bank Accounts', '2001.00'), row('Undeposited Funds', '2062.52'), row('Inventory Asset', '596.25'), row('Accounts Receivable (A/R)', '5281.52')] } })
+    expect(lines.at(-1).amount).toBeCloseTo(4063.52)
+    expect(normaliseReport('Balance Sheet', { Rows: { Row: [row('Inventory Asset', '5')] } }).lines).toHaveLength(1)
+  })
 })
