@@ -1,3 +1,6 @@
+import { execFileSync } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
+
 /**
  * ONE test account, reused by every audit script, forever.
  *
@@ -18,29 +21,35 @@
  * being true, this is the wrong mechanism.
  */
 const EMAIL = 'wayout-audit@example.com'
-const PASSWORD = 'Audit-Harness-12345!'
 
+/**
+ * ⚠️ 2 Dec 2026: the human check (Turnstile) blocks password sign-in for
+ * scripts. Daniel approved a one-time sign-in code for THIS account only: a
+ * random code is written to its row (needs the linked Supabase CLI), then used
+ * once. The email is fixed here and is never an argument.
+ * ⚠️ The account must already exist; scripts can no longer sign up.
+ */
 export async function auditToken(URL, KEY) {
-  const auth = path => fetch(`${URL}/auth/v1/${path}`, {
+  const hash = randomBytes(28).toString('hex')
+  const sql = `with u as (
+    update auth.users set recovery_token = '${hash}', recovery_sent_at = now()
+    where email = '${EMAIL}' returning id
+  ), d as (
+    delete from auth.one_time_tokens where token_type = 'recovery_token' and user_id in (select id from u)
+  )
+  select id from u`
+  const id = execFileSync('supabase', ['db', 'query', '--linked', sql], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    .match(/"id":\s*"([0-9a-f-]{36})"/)?.[1]
+  if (!id) throw new Error('audit account not found')
+  execFileSync('supabase', ['db', 'query', '--linked',
+    `insert into auth.one_time_tokens (id, user_id, token_type, token_hash, relates_to)
+     select gen_random_uuid(), id, 'recovery_token', '${hash}', email from auth.users where id = '${id}' and email = '${EMAIL}'`], { stdio: 'ignore' })
+
+  const r = await fetch(`${URL}/auth/v1/verify`, {
     method: 'POST',
     headers: { apikey: KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
-  }).then(r => r.json())
-
-  // ⚠️ Sign-in first. The signup path is the exception, not the rule.
-  let r = await auth('token?grant_type=password')
-  if (!r.access_token) {
-    r = await auth('signup')
-    if (!r.access_token) {
-      throw new Error(`audit account unavailable: ${r.error_description || r.msg || JSON.stringify(r).slice(0, 200)}`)
-    }
-    // ⚠️ Only a brand-new account needs the personal-account bootstrap; calling
-    // it again on every run would be a wasted write, not a correctness bug.
-    await fetch(`${URL}/rest/v1/rpc/bootstrap_personal_account`, {
-      method: 'POST',
-      headers: { apikey: KEY, Authorization: `Bearer ${r.access_token}`, 'Content-Type': 'application/json' },
-      body: '{}',
-    })
-  }
+    body: JSON.stringify({ type: 'magiclink', token_hash: hash }),
+  }).then(x => x.json())
+  if (!r.access_token) throw new Error(`audit sign-in failed: ${r.msg || r.error_description || r.error_code || 'unknown'}`)
   return r.access_token
 }
