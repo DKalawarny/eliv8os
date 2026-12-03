@@ -13,4 +13,10 @@ if (!real) {
   if (placeholder.length) console.error('[check-dist-env] placeholder found in', placeholder.join(', '))
   process.exit(1)
 }
+// 🔴 2 Dec 2026: no page may point a visitor at the build machine.
+const local = readdirSync('dist', { recursive: true }).filter(p => p.endsWith('.html') && /https?:\/\/(127\.0\.0\.1|localhost)/.test(readFileSync(`dist/${p}`, 'utf8')))
+if (local.length) {
+  console.error('[check-dist-env] STOP: pages point at this computer:', local.length, local.slice(0, 5).join(', '))
+  process.exit(1)
+}
 console.log('[check-dist-env] real Supabase address in the build, ok')

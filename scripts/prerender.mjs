@@ -386,7 +386,10 @@ async function main() {
 
       // ⚠️ Unstuck Map pages are built from Eliv8's index.html; the parts of the
       // head Helmet does not manage are swapped here (scripts/lib/unstuckHead.mjs).
-      const raw = await page.content()
+      // 🔴 2 Dec 2026: the browser writes preload links with the BUILD machine's
+      // address (http://127.0.0.1:4173/...), and 120 live pages told visitors to
+      // load files from their own device. check-dist-env.mjs refuses it now.
+      const raw = (await page.content()).replaceAll(`${HOST}/`, '/')
       const html = isUnstuckRoute(route) ? unstuckHead(raw) : raw
 
       const outDir = route === '/' ? DIST : path.join(DIST, route.replace(/^\//, ''))

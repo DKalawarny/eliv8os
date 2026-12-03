@@ -185,10 +185,10 @@ let _pdfjsPromise = null
 function loadPdfjs() {
   if (!_pdfjsPromise) {
     _pdfjsPromise = (async () => {
-      const pdfjs = await import('pdfjs-dist/build/pdf.mjs')
+      const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
       // `?url` suffix tells Vite to emit the worker as a static asset and
       // return its URL — the recommended pattern for web workers.
-      const workerUrl = (await import('pdfjs-dist/build/pdf.worker.mjs?url')).default
+      const workerUrl = (await import('pdfjs-dist/legacy/build/pdf.worker.mjs?url')).default
       pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
       return pdfjs
     })()

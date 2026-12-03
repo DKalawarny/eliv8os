@@ -103,7 +103,7 @@ async function renderPageToBase64(doc, pageNum) {
   canvas.height  = viewport.height
   const ctx      = canvas.getContext('2d')
 
-  await page.render({ canvasContext: ctx, viewport }).promise
+  await page.render({ canvas, canvasContext: ctx, viewport }).promise
 
   // Skip blank pages (e.g. intentional whitespace, cleared pages)
   if (isBlankCanvas(ctx, canvas.width, canvas.height)) return null
@@ -187,8 +187,8 @@ let _pdfjsPromise = null
 function loadPdfjs() {
   if (!_pdfjsPromise) {
     _pdfjsPromise = (async () => {
-      const pdfjs      = await import('pdfjs-dist/build/pdf.mjs')
-      const workerUrl  = (await import('pdfjs-dist/build/pdf.worker.mjs?url')).default
+      const pdfjs      = await import('pdfjs-dist/legacy/build/pdf.mjs')
+      const workerUrl  = (await import('pdfjs-dist/legacy/build/pdf.worker.mjs?url')).default
       pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
       return pdfjs
     })()

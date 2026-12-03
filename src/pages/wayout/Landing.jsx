@@ -107,7 +107,7 @@ function HeroVideo() {
   return (
     <>
       <button type="button" className="wayout__vidbtn" onClick={() => setOpen(true)} aria-label="Play the video">
-        <img src="/video/unstuck-map-plan.jpg" alt="" width="1280" height="720" />
+        <img src="/video/unstuck-map-plan.jpg" srcSet="/video/unstuck-map-plan-800.webp 800w, /video/unstuck-map-plan-1280.webp 1280w" sizes="(max-width: 900px) calc(100vw - 48px), 800px" fetchPriority="high" alt="" width="1280" height="720" />
         <span className="wayout__vidplay" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
         </span>
