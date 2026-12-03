@@ -22,6 +22,7 @@
  * Two entry points:
  *   POST  with x-checkin-secret  → send the due check-ins (pg_cron calls this)
  *   GET   ?stop=<session uuid>   → opt out, one click, no login
+ *   POST  ?stop=<session uuid>   → the inbox's own Unsubscribe button (RFC 8058)
  */
 
 import { json, preflight } from '../_shared/cors.ts'
@@ -64,11 +65,16 @@ Deno.serve(async (req: Request) => {
   // would be the right call if the button did something costly — this one stops
   // email, is reversible in the app, and refusing to unsubscribe somebody
   // without a login is far worse than the theoretical risk.
-  if (req.method === 'GET') {
-    const stop = new URL(req.url).searchParams.get('stop') ?? ''
+  // 🔴 2 Dec 2026: our List-Unsubscribe-Post header tells Gmail to POST here,
+  // and that POST met the secret check below and got 401. Nobody could stop the
+  // emails with the inbox's own button.
+  const stopParam = new URL(req.url).searchParams.get('stop')
+  if (req.method === 'GET' || (req.method === 'POST' && stopParam)) {
+    const stop = stopParam ?? ''
     if (!/^[0-9a-f-]{36}$/i.test(stop)) return json({ error: 'no' }, 400)
-    await admin.from('wayout_sessions')
+    const { error: stopErr } = await admin.from('wayout_sessions')
       .update({ checkin_opted_out: true }).eq('id', stop)
+    if (stopErr) return json({ error: 'That did not save. Try again in a moment.' }, 500)
     return new Response(stoppedPage(), { headers: { 'content-type': 'text/html; charset=utf-8' } })
   }
 
