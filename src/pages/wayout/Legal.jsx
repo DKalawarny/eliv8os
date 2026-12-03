@@ -21,6 +21,7 @@ import { OPERATOR_LEGAL_NAME, OPERATOR_CONTACT, GOVERNING_PROVINCE, LIABILITY_CA
  * data flow changes, this page changes in the same commit.
  */
 export const WAYOUT_LEGAL_UPDATED = '2 November 2026'
+const PRIVACY_UPDATED = '2 December 2026'
 
 function Section({ title, children }) {
   return (
@@ -93,7 +94,7 @@ export function UnstuckPrivacy() {
     <WayoutShell title="Privacy" wide noindex={false} canonicalPath={`${WAYOUT_BASE}/privacy`} home>
       <article className="wayout__legal">
         <h1>Privacy</h1>
-        <p className="wayout__fine">Last updated {WAYOUT_LEGAL_UPDATED}. {WAYOUT_NAME} ({WAYOUT_SITE_URL.replace('https://', '')}) is operated by {OPERATOR_LEGAL_NAME}, {GOVERNING_PROVINCE}, Canada.</p>
+        <p className="wayout__fine">Last updated {PRIVACY_UPDATED}. {WAYOUT_NAME} ({WAYOUT_SITE_URL.replace('https://', '')}) is operated by {OPERATOR_LEGAL_NAME}, {GOVERNING_PROVINCE}, Canada.</p>
 
         <div className="wayout__legalkey">
           <p><b>The short version.</b> What you tell us is used to write your plan and for nothing else. It is never sold, never shown to anyone else, and only ever visible to your own account.</p>
@@ -133,6 +134,7 @@ export function UnstuckPrivacy() {
             <li>An AI provider writes your plan and replies. It receives only what is needed to write them, when they are written, and does not use it to train its models.</li>
             <li>A web hosting provider serves the website.</li>
             <li>An email provider sends any email we send you.</li>
+            <li>When you sign in, sign up or ask for a sign-in or password email, a security provider (Cloudflare) checks that you are a real person and not a robot. It sees technical details such as your internet address and browser. It does not see your answers or your plan.</li>
           </ul>
           <p>Some of these store or process information outside Canada, including in the United States. You can ask us for the current list of providers at any time.</p>
         </Section>

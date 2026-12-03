@@ -1,4 +1,4 @@
-import { captchaToken } from '../lib/captcha'
+import { captchaToken, captchaMessage } from '../lib/captcha'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
@@ -38,7 +38,7 @@ export default function Login() {
     setError(null)
     setRemember(remember)   // before sign-in, so the session is written to the right place
     const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: await captchaToken() } })
-    if (error) setError(error.message)
+    if (error) setError(captchaMessage(error.message))
     else navigate('/dashboard')
     setLoading(false)
   }
@@ -51,7 +51,7 @@ export default function Login() {
       redirectTo: `${window.location.origin}/reset-password`,
       captchaToken: await captchaToken(),
     })
-    if (error) setError(error.message)
+    if (error) setError(captchaMessage(error.message))
     else setResetSent(true)
     setResetLoading(false)
   }

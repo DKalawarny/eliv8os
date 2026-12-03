@@ -1,4 +1,4 @@
-import { captchaToken } from '../../lib/captcha'
+import { captchaToken, captchaMessage } from '../../lib/captcha'
 import { useEffect, useState } from 'react'
 import { step as countStep } from '../../lib/wayout/steps'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -151,7 +151,7 @@ export default function Enter() {
       setLinkSent(true)
       countStep('enter_sent')
     } catch (err) {
-      setError(err.message || 'That did not go through.')
+      setError(captchaMessage(err.message) || 'That did not go through.')
     } finally {
       setBusy(false)
     }
@@ -176,7 +176,7 @@ export default function Enter() {
       captchaToken: await captchaToken(),
     })
     setBusy(false)
-    if (e3) setError(e3.message)
+    if (e3) setError(captchaMessage(e3.message))
     else setResetSent(true)
   }
 
@@ -254,7 +254,7 @@ export default function Enter() {
         // have accounts.
         setError('That email and password don’t match. Reset it below if you’re not sure.')
       } else {
-        setError(err.message || 'That did not work.')
+        setError(captchaMessage(err.message) || 'That did not work.')
       }
     } finally {
       setBusy(false)

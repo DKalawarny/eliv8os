@@ -20,7 +20,7 @@ const PRIVACY_META = buildPageMeta({
   path:        '/privacy',
 })
 
-const LAST_UPDATED = '2026-11-02'
+const LAST_UPDATED = '2026-12-02'
 
 export default function Privacy() {
   return (
@@ -98,7 +98,7 @@ export default function Privacy() {
             <li><strong>Anthropic</strong>: AI processing (Claude)</li>
             <li><strong>Stripe</strong>: billing</li>
             <li><strong>QuickBooks (optional)</strong>: financial sync, only if you connect it</li>
-            <li><strong>Cloudflare</strong>: serves the website and app pages</li>
+            <li><strong>Cloudflare</strong>: serves the website and app pages, and checks that a person, not a robot, is signing in or signing up (using technical details such as IP address and browser)</li>
             <li><strong>Resend</strong>: delivers our emails</li>
             <li><strong>Google Drive or OneDrive (optional)</strong>: only the files you choose to import</li>
             <li><strong>ElevenLabs (optional)</strong>: text-to-speech, only when you press Listen on a reply</li>

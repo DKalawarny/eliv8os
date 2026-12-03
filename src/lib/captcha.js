@@ -20,6 +20,13 @@ function load() {
   return script
 }
 
+/** Supabase's own words for a failed check mean nothing to a person. */
+export function captchaMessage(message) {
+  return /captcha/i.test(message || '')
+    ? 'We could not check that you are a real person. Refresh the page and try again. If you use an ad blocker, turn it off for this page.'
+    : message
+}
+
 /** A fresh one-use token, or undefined. Never throws: the server has the last word. */
 export async function captchaToken() {
   if (!SITE_KEY || typeof window === 'undefined') return undefined
