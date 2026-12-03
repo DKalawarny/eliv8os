@@ -35,7 +35,7 @@ export default function InviteConsent() {
       {done ? <p role="status">{done}</p> : (
         <>
           <span className="wayout__offerkick">{ref.from ? `${ref.from} sent you here` : 'Someone sent you here'}</span>
-          <p>Can {who} see that it was you who joined? They would see your first name and whether you have made a plan. Never your answers, your numbers or your plan.</p>
+          <p>Can {who} see that it was you who joined? They would see your first name and whether you have made a plan. Never your answers, your numbers or your plan. If they made this link just for you, they may guess it was you.</p>
           <div className="wayout__invitebtns">
             <button type="button" className="wayout__again" onClick={() => answer(true)}>Yes, they can see</button>
             <button type="button" className="wayout__again" onClick={() => answer(false)}>No, keep it private</button>

@@ -3423,20 +3423,29 @@ button,
 .wayout__inv2 { max-width: 860px; margin: 0 auto; }
 .wayout__i2hero { text-align: center; padding-block: 18px 4px; }
 .wayout__i2kick { display: inline-flex; background: #FFF1D6; color: var(--p-amber-d); font-weight: 900; border-radius: 999px; padding: 7px 14px; font-size: 14px; }
-.wayout__i2hero h1 { margin: 14px 0 0; font-size: clamp(32px, 5.6vw, 50px); line-height: 1.06; letter-spacing: -.025em; font-weight: 900; text-wrap: balance; }
+.wayout__i2hero h1 { margin: 14px 0 0; font-size: clamp(30px, 4.6vw, 42px); line-height: 1.06; letter-spacing: -.025em; font-weight: 900; text-wrap: balance; }
 .wayout__i2hl { background: linear-gradient(transparent 62%, #FFE566 62%, #FFE566 92%, transparent 92%); padding: 0 .08em; }
 .wayout__i2hero p { margin: 12px auto 0; max-width: 560px; color: var(--p-muted); font-weight: 600; font-size: 18px; }
-.wayout__i2steps { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.wayout__i2steps li { --c: var(--p-amber); --cd: #F3D9A6; background: #fff; border-radius: 20px; padding: 18px; box-shadow: 0 5px 0 var(--cd); border-top: 8px solid var(--c); }
-.wayout__i2steps li.is-2 { --c: var(--p-coral); --cd: #F6C6B8; }
-.wayout__i2steps li.is-3 { --c: var(--p-green); --cd: #BFE8CC; }
+/* 2 Dec: the tally leads, the steps went under the people (Daniel: "money tally",
+   "do you think it old design?"). No coloured card edges: one green panel. */
+.wayout__i2tally { margin-top: 24px; background: var(--p-green-d); color: #fff; border-radius: 24px; padding: 24px 26px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: center; box-shadow: 0 5px 0 #0A5228; }
+.wayout__i2money span { display: block; font-weight: 800; font-size: 15px; }
+.wayout__i2money b { display: block; font-size: clamp(40px, 7vw, 56px); line-height: 1.1; font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.wayout__i2money small { display: block; margin-top: 6px; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.wayout__i2tally dl { margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.wayout__i2tally dl div { background: rgba(255, 255, 255, .14); border-radius: 16px; padding: 14px 8px; text-align: center; display: flex; flex-direction: column-reverse; }
+.wayout__i2tally dt { font-size: 14px; font-weight: 700; line-height: 1.2; }
+.wayout__i2tally dd { margin: 0; font-size: 28px; font-weight: 900; line-height: 1.2; }
+.wayout__i2how { margin: 28px 0; }
+.wayout__i2how h2 { margin: 0; font-size: 22px; font-weight: 900; }
+.wayout__i2per { font-weight: 900; color: var(--p-green-d); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wayout__i2steps { list-style: none; margin: 12px 0 0; padding: 20px 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; background: #fff; border: 2px solid var(--p-line); border-radius: 20px; }
+.wayout__i2steps li { --c: var(--p-green); }
 .wayout__i2steps i { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--c); color: #fff; font-style: normal; font-weight: 900;
   box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 70%, #000); }
 .wayout__i2steps b { display: block; margin-top: 10px; font-size: 17px; font-weight: 900; line-height: 1.25; }
 .wayout__i2steps span { display: block; margin-top: 4px; color: var(--p-muted); font-weight: 600; font-size: 15px; }
-.wayout__i2card { margin-top: 24px; background: #fff; border-radius: 22px; padding: 20px 22px; box-shadow: 0 5px 0 var(--p-line); }
-.wayout__i2card.is-sky { border-left: 8px solid var(--p-sky); }
-.wayout__i2card.is-amber { border-left: 8px solid var(--p-amber); }
+.wayout__i2card { margin-top: 24px; background: #fff; border: 2px solid var(--p-line); border-radius: 22px; padding: 20px 22px; box-shadow: 0 5px 0 var(--p-line); }
 .wayout__i2card h2, .wayout__i2people h2 { margin: 0 0 4px; font-size: 22px; font-weight: 900; }
 .wayout__i2card > p { margin: 0 0 12px; color: var(--p-muted); font-weight: 600; }
 .wayout__i2link { margin-top: 12px; background: #E3F1FD; border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
@@ -3454,8 +3463,11 @@ button,
 .wayout__i2fine { margin: 10px 0 0 !important; font-size: 13px; color: var(--p-muted); font-weight: 600; }
 .wayout__i2people { margin-top: 28px; }
 .wayout__i2people ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
-.wayout__i2people li { background: #fff; border: 2px solid var(--p-line); border-radius: 16px; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto auto auto; gap: 10px; align-items: center; }
-.wayout__i2people li > div { min-width: 0; }
+.wayout__i2people li { background: #fff; border: 2px solid var(--p-line); border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; }
+.wayout__i2people li > div { min-width: 0; flex: 1; }
+.wayout__i2people .wayout__i2pill { min-width: 104px; box-sizing: border-box; text-align: center; }
+.wayout__i2people li > .wayout__i2quiet { order: -1; }
+.wayout__i2people li > div { order: -2; }
 .wayout__i2people li b { font-weight: 900; }
 .wayout__i2people li small { display: block; color: var(--p-muted); font-weight: 600; font-size: 13px; }
 .wayout__i2trail { display: flex; gap: 4px; }
@@ -3465,12 +3477,13 @@ button,
 .wayout__i2pill.is-made-a-plan, .wayout__i2pill.is-paying { background: var(--p-green-soft); color: var(--p-green-d); }
 .wayout__i2pill.is-joined { background: #E3F1FD; color: var(--p-sky-d); }
 .wayout__i2pill.is-opened { background: #FFF1D6; color: var(--p-amber-d); }
-.wayout__i2thanks { margin-top: 22px; background: var(--p-green-soft); border-radius: 18px; padding: 14px 18px; }
-.wayout__i2thanks b { display: block; font-weight: 900; }
-.wayout__i2thanks span { display: block; color: var(--p-muted); font-weight: 600; font-size: 14px; }
 @media (max-width: 760px) {
   .wayout__i2steps { grid-template-columns: 1fr; }
-  .wayout__i2people li { grid-template-columns: 1fr auto; }
+  .wayout__i2tally { grid-template-columns: 1fr; padding: 20px; gap: 18px; }
+  .wayout__i2people li { flex-wrap: wrap; }
+  .wayout__i2people .wayout__i2pill { min-width: 0; }
+  .wayout__i2people li > div { flex-basis: 100%; }
+  .wayout__i2people li > .wayout__i2quiet { order: 2; margin-left: auto; }
   .wayout__i2trail { display: none; }
 }
 

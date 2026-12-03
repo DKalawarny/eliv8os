@@ -126,6 +126,24 @@ export function inviteTotals(invites = []) {
   }
 }
 
+/** "C$3.80". The currency the friend paid in, always named (pricing.js REFERRAL). */
+export function money(cents, currency) {
+  return `${currency === 'CAD' ? 'C$' : 'US$'}${(Number(cents || 0) / 100).toFixed(2)}`
+}
+
+/**
+ * The tally: one line per currency, never added together.
+ * ⚠️ Empty until payments are live: the database sends no earned_cents yet, and
+ * a figure is shown only when a real payment made it.
+ */
+export function inviteEarned(invites = []) {
+  const by = {}
+  for (const f of invites.flatMap(i => i.friends ?? [])) {
+    if (Number(f.earned_cents) > 0) by[f.currency] = (by[f.currency] || 0) + Number(f.earned_cents)
+  }
+  return Object.entries(by).map(([currency, cents]) => ({ currency, cents, label: money(cents, currency) }))
+}
+
 /** How far one friend has got, in words. */
 export function friendStage(f) {
   if (f?.paying) return 'Paying'

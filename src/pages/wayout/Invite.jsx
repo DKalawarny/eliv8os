@@ -6,7 +6,7 @@ import { WAYOUT_BASE } from '../../lib/wayout/brand'
 import { WAYOUT_REFERRAL_LIVE, WAYOUT_FRIEND_DISCOUNT_LABEL, WAYOUT_FRIEND_DISCOUNT_THEIR, WAYOUT_CODE_DAYS, WAYOUT_REFERRAL_SHARE_LABEL, WAYOUT_REFERRAL_ANNOUNCED, referralLine } from '../../lib/wayout/pricing'
 import { inviteParts, joinInvite } from '../../lib/wayout/shareText'
 import {
-  myInvites, myInvite, setShowName, createInvite, deleteInvite, inviteUrl, inviteTotals, friendStage,
+  myInvites, myInvite, setShowName, createInvite, deleteInvite, inviteUrl, inviteTotals, inviteEarned, friendStage, money,
   myReferral, answerReferral, claimInvite,
 } from '../../lib/wayout/invites'
 
@@ -71,6 +71,7 @@ export default function Invite() {
   if (!invites) return <WayoutShell wide><p className="wayout__lead">One moment.</p></WayoutShell>
 
   const totals = inviteTotals(invites)
+  const earned = inviteEarned(invites)
   const mainUrl = mine?.code ? inviteUrl(mine.code) : ''
   const parts = mainUrl ? inviteParts(mainUrl, mine?.short) : { intro: '', locked: '' }
   const introText = intro ?? parts.intro
@@ -118,32 +119,30 @@ export default function Invite() {
           </p>
         </header>
 
-        <ol className="wayout__i2steps">
-          <li className="is-1"><i>1</i><b>Send your link or code</b><span>Text it, post it, or tell them your code out loud.</span></li>
-          {WAYOUT_REFERRAL_LIVE || WAYOUT_REFERRAL_ANNOUNCED ? (
-            <>
-              <li className="is-2"><i>2</i><b>They get half off</b><span>Their plan is free, and their first month of step by step help is half price.</span></li>
-              <li className="is-3"><i>3</i><b>You get {WAYOUT_REFERRAL_SHARE_LABEL}</b><span>Of what they pay, from their second month, for as long as they stay.</span></li>
-            </>
-          ) : (
-            <>
-              <li className="is-2"><i>2</i><b>They make their free plan</b><span>Their answers and their plan stay private to them.</span></li>
-              <li className="is-3"><i>3</i><b>You see they joined</b><span>And, if they say yes, their first name.</span></li>
-            </>
-          )}
-        </ol>
-        {!WAYOUT_REFERRAL_LIVE && WAYOUT_REFERRAL_ANNOUNCED && (
-          <p className="wayout__i2soon">The discount and your {WAYOUT_REFERRAL_SHARE_LABEL} start when paid plans open. Friends who join before then still count.</p>
-        )}
+        <section className="wayout__i2tally" aria-label="Your invites so far">
+          <div className="wayout__i2money">
+            <span>You have earned</span>
+            {(earned.length ? earned : [{ label: '$0.00' }]).map(m => <b key={m.label}>{m.label}</b>)}
+            <small>{WAYOUT_REFERRAL_LIVE || earned.length
+              ? `${WAYOUT_REFERRAL_SHARE_LABEL} of what each friend pays, from their second month.`
+              : `Paid plans are not open yet. When they are, your ${WAYOUT_REFERRAL_SHARE_LABEL} adds up here.`}</small>
+          </div>
+          <dl>
+            <div><dt>Opened</dt><dd>{totals.opened}</dd></div>
+            <div><dt>Joined</dt><dd>{totals.joined}</dd></div>
+            <div><dt>Made a plan</dt><dd>{totals.plans}</dd></div>
+            {(WAYOUT_REFERRAL_LIVE || totals.paying > 0) && <div><dt>Paying</dt><dd>{totals.paying}</dd></div>}
+          </dl>
+        </section>
 
         {mine?.code && (
-          <section className="wayout__i2card is-sky">
+          <section className="wayout__i2card">
             <h2>Send it to someone</h2>
             <label className="wayout__i2label" htmlFor="wayout-invite-label">Who is it for? Optional, only you see it</label>
             <input id="wayout-invite-label" className="wayout__input" value={label} maxLength={40} placeholder="For example: Mike from church" onChange={e => setLabel(e.target.value)} />
             <p className="wayout__i2fine" style={{ marginTop: 4 }}>Add a name and they get their own link, so you can see when they join.</p>
             <label className="wayout__i2label" htmlFor="wayout-invite-intro">Your message</label>
-            <textarea id="wayout-invite-intro" className="wayout__i2edit" rows={3} maxLength={600} value={introText} onChange={e => saveIntro(e.target.value)} />
+            <textarea id="wayout-invite-intro" className="wayout__i2edit" rows={5} maxLength={600} value={introText} onChange={e => saveIntro(e.target.value)} />
             {intro != null && intro !== parts.intro && (
               <button type="button" className="wayout__i2quiet" onClick={() => { setIntro(null); try { localStorage.removeItem('wayout:invite-intro-text') } catch { /* private mode */ } }}>Go back to our wording</button>
             )}
@@ -172,7 +171,6 @@ export default function Invite() {
               <input id="wayout-show-name" type="checkbox" checked={mine.show_name !== false} onChange={e => toggleName(e.target.checked)} />
               Show my first name to people who open my link
             </label>
-            <p className="wayout__i2fine">Opened {totals.opened} {totals.opened === 1 ? 'time' : 'times'} so far.</p>
           </section>
         )}
 
@@ -191,9 +189,10 @@ export default function Invite() {
                       <small>
                         {p.waiting
                           ? (p.opened ? 'Opened your link, not joined yet' : 'Has not opened the link yet')
-                          : p.name ? `Shared their name with you${p.from ? ` · your link “${p.from}”` : ''}` : (p.from ? 'Joined from their link' : 'Joined from your link, kept their name private')}
+                          : p.name ? `Shared their name with you${p.from ? ` · your link “${p.from}”` : ''}` : (p.from ? 'Joined from their link' : p.shared ? 'Joined from your link, has not added a name yet' : 'Joined from your link, kept their name private')}
                       </small>
                     </div>
+                    {p.earned_cents > 0 && <span className="wayout__i2per">{money(p.earned_cents, p.currency)}</span>}
                     <span className="wayout__i2trail" aria-hidden="true"><i className={lit > 0 ? 'on' : ''} /><i className={lit > 1 ? 'on' : ''} /><i className={lit > 2 ? 'on' : ''} /></span>
                     <span className={`wayout__i2pill is-${stage.toLowerCase().replace(/\s+/g, '-')}`}>{stage}</span>
                     {p.waiting && <button type="button" className="wayout__i2quiet" onClick={() => setDoomed(p)}>Delete</button>}
@@ -204,14 +203,26 @@ export default function Invite() {
           </section>
         )}
 
-        <div className="wayout__i2thanks">
-          <div>
-            <b>Your thank you</b>
-            <span>{WAYOUT_REFERRAL_LIVE
-              ? `$0 so far. ${WAYOUT_REFERRAL_SHARE_LABEL} of what each friend pays, from their second month, for as long as they stay.`
-              : `Nothing to pay or earn yet. When paid plans open, you will get ${WAYOUT_REFERRAL_SHARE_LABEL} of what the people you invited pay, from their second month. The details will be here first.`}</span>
-          </div>
-        </div>
+        <section className="wayout__i2how">
+          <h2>How it works</h2>
+        <ol className="wayout__i2steps">
+          <li className="is-1"><i>1</i><b>Send your link or code</b><span>Text it, post it, or tell them your code out loud.</span></li>
+          {WAYOUT_REFERRAL_LIVE || WAYOUT_REFERRAL_ANNOUNCED ? (
+            <>
+              <li className="is-2"><i>2</i><b>They get half off</b><span>Their plan is free, and their first month of step by step help is half price.</span></li>
+              <li className="is-3"><i>3</i><b>You get {WAYOUT_REFERRAL_SHARE_LABEL}</b><span>Of what they pay, from their second month, for as long as they stay.</span></li>
+            </>
+          ) : (
+            <>
+              <li className="is-2"><i>2</i><b>They make their free plan</b><span>Their answers and their plan stay private to them.</span></li>
+              <li className="is-3"><i>3</i><b>You see they joined</b><span>And, if they say yes, their first name.</span></li>
+            </>
+          )}
+        </ol>
+        {!WAYOUT_REFERRAL_LIVE && WAYOUT_REFERRAL_ANNOUNCED && (
+          <p className="wayout__i2soon">The discount and your {WAYOUT_REFERRAL_SHARE_LABEL} start when paid plans open. Friends who join before then still count.</p>
+        )}
+        </section>
 
         {ref && (
           <section className="wayout__i2card">
