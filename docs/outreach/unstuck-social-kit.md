@@ -1,4 +1,4 @@
-# Unstuck Map: social kit (Facebook, Instagram, TikTok)
+# Unstuck Map: social kit (Facebook, Instagram, TikTok, YouTube)
 
 Drafted 26 Nov 2026. Nothing posted. Danny creates the accounts; this is everything to paste in.
 
@@ -14,7 +14,11 @@ Display name everywhere: **Unstuck Map**
 
 ## 2. Profile picture
 
-`docs/outreach/unstuck-avatar.png` (1080 x 1080, works as a circle). Sun dot on cream with the path trail, same colours as the app.
+`docs/outreach/unstuck-avatar.png` (1080 x 1080, works as a circle). Sun dot on cream with the path trail, in the site's green since the 1 Dec look.
+
+Covers (4 Dec 2026): `unstuck-facebook-cover.png` (1640 x 624) and `unstuck-youtube-banner.png` (2560 x 1440, words inside YouTube's safe middle).
+
+Names checked 4 Dec 2026: no account at `getunstuckmap` on Instagram, TikTok, YouTube or Facebook. Only the sign-up screen proves it is free.
 
 ## 3. Bios
 
@@ -31,6 +35,17 @@ Link in TikTok bio needs 1,000 followers on a personal account. Switch to a **Bu
 - Category: *App Page* (or *Software*)
 - Intro (101 max): `Feel stuck? Answer some plain questions and get your next three moves, in order. Free.`
 - Button: *Sign up* → `https://getunstuckmap.com`
+
+**YouTube**
+- Channel name: Unstuck Map · Handle: `@getunstuckmap`
+- Description (1,000 max):
+  > Feel stuck? Unstuck Map asks you some plain questions about your money, your time and what you want, then gives you your next three moves, in order. Free, and you can start in a few minutes.
+  >
+  > Short videos here: what a plan looks like, how small the first step can be, and real situations people get stuck in.
+  >
+  > getunstuckmap.com
+- Links: `https://getunstuckmap.com` titled "Make your free plan"
+- Make it a **brand channel** (Create a channel, "Use a custom name"), not your personal name, so it can be handed over later.
 
 ## 4. Settings worth doing on day one
 
