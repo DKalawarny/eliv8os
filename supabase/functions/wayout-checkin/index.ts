@@ -87,8 +87,24 @@ Deno.serve(async (req: Request) => {
   const expected = (secretRow as { value: string } | null)?.value ?? ''
   if (!expected || given !== expected) return json({ error: 'no' }, 401)
 
-  const { data: due, error } = await admin
-    .from('wayout_checkin_due').select('*').limit(200)
+  // ⭐ A test send (4 Dec 2026): { "test": "<session uuid>" } sends that one
+  // plan's check-in now, to its owner, and leaves their schedule alone. Still
+  // needs the secret above, so only the database or Daniel's tools can ask.
+  const body = await req.json().catch(() => ({})) as { test?: string }
+  const test = typeof body.test === 'string' && /^[0-9a-f-]{36}$/i.test(body.test) ? body.test : null
+  let due: Due[] | null = null
+  let error: { message: string } | null = null
+  if (test) {
+    const { data: s } = await admin.from('wayout_sessions')
+      .select('id, user_id, answers, checkin_count').eq('id', test).maybeSingle()
+    const { data: u } = s ? await admin.auth.admin.getUserById(s.user_id) : { data: null }
+    if (!s || !u?.user?.email) return json({ error: 'no such plan' }, 404)
+    due = [{ session_id: s.id, user_id: s.user_id, email: u.user.email, name: (s.answers as { name?: string } | null)?.name ?? null, checkin_count: s.checkin_count }]
+  } else {
+    const r = await admin.from('wayout_checkin_due').select('*').limit(200)
+    due = r.data as Due[] | null
+    error = r.error
+  }
   if (error) return json({ error: error.message }, 500)
 
   // ⚠️ Checked ONCE, before the loop — a missing sender is a configuration
@@ -188,9 +204,11 @@ Deno.serve(async (req: Request) => {
 
       // ⚠️ Counted only after a send that actually succeeded. Bumping first
       // would quietly burn somebody's six allowed check-ins on failed sends.
-      await admin.from('wayout_sessions')
-        .update({ checkin_at: new Date().toISOString(), checkin_count: row.checkin_count + 1 })
-        .eq('id', row.session_id)
+      if (!test) {
+        await admin.from('wayout_sessions')
+          .update({ checkin_at: new Date().toISOString(), checkin_count: row.checkin_count + 1 })
+          .eq('id', row.session_id)
+      }
       sent++
     } catch (e) {
       failures.push(`${row.session_id}: ${e instanceof Error ? e.message : String(e)}`)
