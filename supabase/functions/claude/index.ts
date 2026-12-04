@@ -380,6 +380,9 @@ async function alertCeiling(admin: ReturnType<typeof serviceClient>) {
 
 const KIND_DAILY_CAP: Record<string, number> = {
   'wayout:choose': 2,
+  // ⭐ 4 Dec 2026, Daniel: three new versions a day. The first plan is also a
+  // 'map', so four. A quiet retry inside one press is 'map-retry' and free.
+  'wayout:map': 4,
 }
 
 async function assertKindDailyCap(
@@ -391,24 +394,31 @@ async function assertKindDailyCap(
   const cap = KIND_DAILY_CAP[`${toolId}:${kind}`]
   if (!cap) return
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
-  const { count, error } = await admin
+  const { data: used, error } = await admin
     .from('usage_events')
-    .select('id', { count: 'exact', head: true })
+    .select('created_at')
     .eq('company_id', companyId)
     .eq('tool_id', toolId)
     .eq('kind', kind)
     .gte('created_at', since)
+    .order('created_at', { ascending: true })
+  const count = used?.length ?? 0
   // ⚠️ Fail closed, same as the spend check.
   if (error) {
     const err = new Error('Could not check today\'s limit — try again in a moment.')
     ;(err as Error & { code?: string }).code = 'cap_check_failed'
     throw err
   }
-  if ((count ?? 0) >= cap) {
-    const err = new Error(cap === 2
+  if (count >= cap) {
+    // When the oldest counted one is 24 hours old, one more is allowed.
+    const retryAt = new Date(Date.parse(used![count - cap].created_at) + 24 * 60 * 60 * 1000).toISOString()
+    const err = new Error(kind === 'map'
+      ? 'You have made three new versions today. Your plan and everything you wrote are saved.'
+      : cap === 2
       ? 'You have used both comparisons for today. They come back within 24 hours.'
       : `You have used all ${cap} for today. They come back within 24 hours.`)
-    ;(err as Error & { code?: string }).code = 'kind_daily_limit'
+    ;(err as Error & { code?: string; retryAt?: string }).code = 'kind_daily_limit'
+    ;(err as Error & { retryAt?: string }).retryAt = retryAt
     throw err
   }
 }
@@ -732,7 +742,7 @@ Deno.serve(async (req) => {
         return json({ error: wayoutAllowanceMessage(code), code }, 429)
       }
       return json(
-        { error: (err as Error).message, code },
+        { error: (err as Error).message, code, retry_at: (err as Error & { retryAt?: string }).retryAt },
         429,
       )
     }

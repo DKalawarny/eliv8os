@@ -657,7 +657,8 @@ export async function generateMap(answers, onProgress = () => {}, moveNotes = nu
         // basis for believing any single plan.
         temperature: 0,
         toolId: TOOL_ID,
-        kind: 'map',
+        // Only the first try of one press counts toward three a day.
+        kind: attempt === 1 ? 'map' : 'map-retry',
       })
       // ⭐⭐ A CRISIS ANSWER IS ALLOWED TO BREAK THE JSON, AND THE PRODUCT HAS
       // TO CATCH IT. Found by testing: given somebody describing violence at
@@ -684,6 +685,9 @@ export async function generateMap(answers, onProgress = () => {}, moveNotes = nu
       // written down what they are running from should not be handed an
       // accounting message — they should be told it is us, and that their
       // answers are safe.
+      // ⭐ Their own three-a-day limit: passed through untouched, so the plan
+      // page can say when they can make the next one.
+      if (err?.code === 'kind_daily_limit') throw err
       if (err?.code === 'daily_limit_exceeded' || err?.code === 'spend_cap_exceeded' || err?.status === 429) {
         throw new Error('We\u2019ve hit our own limit for today — this one is on us, not you. Everything you wrote is saved. Try again tomorrow, or sooner if you can.')
       }

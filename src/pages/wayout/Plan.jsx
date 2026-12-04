@@ -54,6 +54,10 @@ export default function Plan() {
   const [building, setBuilding] = useState(false)
   const [threadBuild, setThreadBuild] = useState(null)
   const [threadErr, setThreadErr] = useState('')
+  // ⭐ When they can make another version (Daniel, 4 Dec: a pop up that says
+  // tomorrow they can change it again).
+  const [limitAt, setLimitAt] = useState(null)
+  const limitRef = useRef(false)
   const [choosing, setChoosing] = useState(false)
   const [chooseErr, setChooseErr] = useState('')
   const [switching, setSwitching] = useState(false)
@@ -323,7 +327,8 @@ export default function Plan() {
       setMap(generated)
       return generated
     } catch (err) {
-      setError(err.message)
+      if (err?.code === 'kind_daily_limit') { limitRef.current = true; setLimitAt(err.retryAt ?? '') }
+      else setError(err.message)
       return null
     } finally {
       buildingRef.current = false
@@ -357,7 +362,8 @@ export default function Plan() {
     const after = await build({ ...s, plan_thread: t }, `thread:${id}`)
     setThreadBuild(null)
     if (!after) {
-      if (!crisisShown.current) setThreadErr('That did not rewrite. Your plan has not changed. Try it again.')
+      if (!crisisShown.current && !limitRef.current) setThreadErr('That did not rewrite. Your plan has not changed. Try it again.')
+      limitRef.current = false
       return
     }
     // ⚠️ The same plan twice is not a new version — two identical chips made
@@ -824,6 +830,8 @@ export default function Plan() {
   }
 
   return (
+    <>
+    <LimitNotice at={limitAt} onClose={() => setLimitAt(null)} />
     <Map
       map={map}
       /* ⚠️ EVERY WRITE IS WITHHELD ON A PAST CHAPTER. Not disabled in the UI —
@@ -878,6 +886,7 @@ export default function Plan() {
       onDismissError={() => setError('')}
       spent={spent}
     />
+    </>
   )
 }
 
@@ -1896,4 +1905,39 @@ function CountUp({ value, prefix = '', suffix = '' }) {
   // ⚠️ The unit is smaller and kept with the number — "/mo" broke onto its own
   // line on a phone ("$7,400/m" … "o").
   return <span className="wayout__statnum">{prefix}{n.toLocaleString()}{suffix && <small>{suffix}</small>}</span>
+}
+
+/**
+ * ⭐ Three new versions a day (Daniel, 4 Dec 2026). Says plainly when the next
+ * one is possible, in their own clock, and that nothing they wrote is lost.
+ */
+function LimitNotice({ at, onClose }) {
+  const ref = useRef(null)
+  const open = at !== null
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (open && !d.open) d.showModal?.()
+    if (!open && d.open) d.close()
+  }, [open])
+  const when = at ? new Date(at) : null
+  const ok = when && !Number.isNaN(when.getTime())
+  const time = ok ? when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''
+  const sameDay = ok && when.toDateString() === new Date().toDateString()
+  return (
+    <dialog ref={ref} className="wayout__dialog" aria-label="That is three new versions for today" onClose={() => { if (open) onClose() }} onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+      {open && (
+        <div className="wayout__dialogbody">
+          <h3>That is three new versions for today</h3>
+          <p>{ok
+            ? `You can make another one ${sameDay ? 'today' : 'tomorrow'}, after ${time}.`
+            : 'You can make another one tomorrow.'}</p>
+          <p>Your plan and everything you wrote are saved.</p>
+          <div className="wayout__dialogactions">
+            <button type="button" className="wayout__btn" onClick={onClose}>OK</button>
+          </div>
+        </div>
+      )}
+    </dialog>
+  )
 }

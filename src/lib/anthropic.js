@@ -245,10 +245,12 @@ export async function callClaude({
 function functionError(status, body) {
   let message = ''
   let code = ''
+  let retryAt = null
   try {
     const parsed = JSON.parse(body)
     message = parsed?.error ?? ''
     code = parsed?.code ?? ''
+    retryAt = parsed?.retry_at ?? null
   } catch {
     message = String(body ?? '').slice(0, 200)
   }
@@ -256,6 +258,7 @@ function functionError(status, body) {
   const err = new Error(message || `The service returned ${status}.`)
   err.status = status
   err.code = code
+  if (retryAt) err.retryAt = retryAt
   return err
 }
 
