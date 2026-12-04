@@ -125,7 +125,7 @@ export function emailHtml(p: Parts, first: string, stopLink: string): string {
     <tr><td style="padding:28px 28px 26px">
       <div class="um-soft um-rule" style="border-top:2px solid ${C.line};padding-top:16px;font-size:12px;line-height:1.7;font-weight:600;color:${C.soft}">
         You get these because you have a plan on Unstuck Map. Unstuck Map is a planning tool, not legal, financial or tax advice. Every choice is yours.<br>
-        <a href="${SITE}" style="color:${C.greenD};text-decoration:none;font-weight:800">getunstuckmap.com</a> &middot; <a href="${stopLink}" style="color:${C.soft};text-decoration:underline">Stop these check-ins</a>
+        <a class="um-brand" href="${SITE}" style="color:${C.greenD};text-decoration:none;font-weight:800">getunstuckmap.com</a> &middot; <a class="um-soft" href="${stopLink}" style="color:${C.soft};text-decoration:underline">Stop these check-ins</a>
       </div>
     </td></tr>
   </table>
