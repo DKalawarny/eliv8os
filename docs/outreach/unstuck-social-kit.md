@@ -109,3 +109,21 @@ Start posting about **1 Dec** so the accounts are not empty when the ads go on *
 
 - The short videos (screen recordings of the real app on a phone).
 - The still images as 1080 x 1350 cards in the app's look.
+
+## 7. Beef Up Marketing announcement (drafted 4 Dec 2026, waits for the bank account)
+
+Danny's call: post (and maybe promote) it once the business bank account is set up. Post it after the Unstuck Map page exists, tag that page, pin it.
+Page facts (Insights, 4 Dec): 1,659 followers, 97.5% Canada, about 40% aged 65+, nothing posted in 2026; the big view counts (23.6K) were paid ads. Keep the page; it may suit Eliv8 later.
+
+> Some news from us. Beef Up Marketing has switched gears. We've been building our own apps, and two of them are live now.
+>
+> Unstuck Map: if you feel stuck with money or time, answer some plain questions and get your next three moves, in order. Free.
+> getunstuckmap.com
+>
+> Eliv8 OS: for business owners. An advisor that reads your numbers and helps you think through decisions. Free while it's in private pilot.
+> eliv8os.com
+>
+> Thanks for following all this time.
+> Danny
+
+Picture: unstuck-facebook-cover.png.
