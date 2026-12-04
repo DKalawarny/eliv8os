@@ -21,10 +21,10 @@ export const SITE = 'https://getunstuckmap.com'
  *  bottom edges, white cards, heavy type. ⚠️ Borders, not box-shadow, make the
  *  chunky edge: Outlook and some Gmail views drop box-shadow. */
 const C = {
-  page: '#F3EEE1', paper: '#FFFDF8', ink: '#23301F', soft: '#5E6A57',
-  green: '#1DB45A', greenD: '#13893F', greenSoft: '#DDF6E5', brand: '#2F7D4F',
-  amber: '#FFB020', amberD: '#D98500', sun: '#FFB43A', sunInk: '#8A5A06',
-  sky: '#2E9BF0', skyD: '#1C74BA', line: '#E8E0CC', track: '#F1EBDD',
+  page: '#F3EEE1', paper: '#FFFDF8', ink: '#23301F', soft: '#5F6956',
+  green: '#17994B', greenD: '#0F7036', greenSoft: '#DDF6E5', brand: '#117A38',
+  amber: '#FFB020', amberD: '#D98500', sun: '#FFB020', sunInk: '#8A5A06',
+  sky: '#2E9BF0', skyD: '#1C74BA', line: '#E4DECB', track: '#F1EBDD',
 }
 const FONT = "Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 
@@ -59,16 +59,16 @@ export function emailHtml(p: Parts, first: string, stopLink: string): string {
   // "is it clickable?"). People tap the thing they are reading, not the button.
   const card = p.card ? `
     <tr><td style="padding:0 28px 20px">
-      <a href="${link}" style="display:block;text-decoration:none;color:${C.ink}">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;border:2px solid ${C.line};border-bottom-width:5px;border-radius:20px">
+      <a class="um-ink" href="${link}" style="display:block;text-decoration:none;color:${C.ink}">
+      <table class="um-card" role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;border:2px solid ${C.line};border-bottom-width:5px;border-radius:20px">
         <tr>
           <td width="64" valign="top" style="padding:18px 0 18px 16px">
             <div style="width:56px;height:52px;line-height:52px;border-radius:50%;background:${C.amber};border-bottom:5px solid ${C.amberD};color:#ffffff;text-align:center;font-size:22px;font-weight:900">&#9654;&#xFE0E;</div>
           </td>
           <td valign="middle" style="padding:16px 18px 16px 14px">
             <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:900;color:${C.amberD};margin:0 0 4px">${esc(p.card.label)}</div>
-            <div style="font-size:19px;line-height:1.3;font-weight:900;color:${C.ink}">${esc(p.card.title)}</div>
-            ${p.card.sub ? `<div style="font-size:15px;line-height:1.5;font-weight:600;color:${C.soft};margin-top:6px">${esc(p.card.sub)}</div>` : ''}
+            <div class="um-ink" style="font-size:19px;line-height:1.3;font-weight:900;color:${C.ink}">${esc(p.card.title)}</div>
+            ${p.card.sub ? `<div class="um-soft" style="font-size:15px;line-height:1.5;font-weight:600;color:${C.soft};margin-top:6px">${esc(p.card.sub)}</div>` : ''}
             ${p.card.pill ? `<div style="margin-top:10px"><span style="display:inline-block;background:#E3F1FD;color:${C.skyD};font-size:13px;font-weight:800;border-radius:999px;padding:4px 12px">${esc(p.card.pill)}</span></div>` : ''}
           </td>
         </tr>
@@ -78,34 +78,52 @@ export function emailHtml(p: Parts, first: string, stopLink: string): string {
   const pct = p.progress && p.progress.total ? Math.max(4, Math.min(100, Math.round(100 * p.progress.done / p.progress.total))) : 0
   const bar = pct ? `
     <tr><td style="padding:0 28px 20px">
-      <div style="font-size:13px;font-weight:800;color:${C.soft};margin:0 0 6px">${p.progress!.done} of ${p.progress!.total} steps done</div>
+      <div class="um-soft" style="font-size:13px;font-weight:800;color:${C.soft};margin:0 0 6px">${p.progress!.done} of ${p.progress!.total} steps done</div>
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${C.track};border-radius:999px"><tr>
         <td width="${pct}%" style="background:${C.green};border-radius:999px;height:14px;font-size:0;line-height:0">&nbsp;</td>
         ${pct < 100 ? '<td style="font-size:0;line-height:0">&nbsp;</td>' : ''}
       </tr></table>
     </td></tr>` : ''
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only">
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+@media (prefers-color-scheme: dark) {
+  .um-page { background: #141C16 !important; }
+  .um-paper { background: #1D2820 !important; border-color: #2F3E33 !important; }
+  .um-card { background: #26342A !important; border-color: #3A4C3E !important; }
+  .um-ink { color: #F5F1E6 !important; }
+  .um-soft { color: #C5CEBF !important; }
+  .um-brand { color: #6FD394 !important; }
+  .um-rule { border-color: #2F3E33 !important; }
+}
+[data-ogsb] .um-page { background: #141C16 !important; }
+[data-ogsb] .um-paper { background: #1D2820 !important; }
+[data-ogsb] .um-card { background: #26342A !important; }
+[data-ogsc] .um-ink { color: #F5F1E6 !important; }
+[data-ogsc] .um-soft { color: #C5CEBF !important; }
+[data-ogsc] .um-brand { color: #6FD394 !important; }
+</style>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;800;900&display=swap" rel="stylesheet"><title>${esc(p.subject)}</title></head>
-<body style="margin:0;padding:0;background:${C.page}">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${C.page}">
+<body class="um-page" style="margin:0;padding:0;background:${C.page}">
+<table class="um-page" role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${C.page}">
 <tr><td align="center" style="padding:24px 12px">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:${C.paper};border:2px solid ${C.line};border-bottom-width:5px;border-radius:24px;font-family:${FONT};color:${C.ink}">
-    <tr><td style="padding:22px 28px 18px;border-bottom:2px solid ${C.line}">
-      <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${C.sun};vertical-align:middle;margin-right:8px"></span><span style="font-size:17px;font-weight:900;color:${C.brand};vertical-align:middle">Unstuck Map</span>
+  <table class="um-paper um-ink" role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:${C.paper};border:2px solid ${C.line};border-bottom-width:5px;border-radius:24px;font-family:${FONT};color:${C.ink}">
+    <tr><td class="um-rule" style="padding:22px 28px 18px;border-bottom:2px solid ${C.line}">
+      <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${C.sun};vertical-align:middle;margin-right:8px"></span><span class="um-brand" style="font-size:17px;font-weight:900;color:${C.brand};vertical-align:middle">Unstuck Map</span>
     </td></tr>
     <tr><td style="padding:26px 28px 0">
       <div style="display:inline-block;background:${C.greenSoft};color:${C.greenD};font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:900;border-radius:999px;padding:5px 12px;margin:0 0 12px">${esc(p.eyebrow)}</div>
-      <h1 style="font-size:28px;line-height:1.12;font-weight:900;letter-spacing:-0.5px;margin:0 0 12px;color:${C.ink}">${esc(p.heading)}</h1>
-      <p style="font-size:16px;line-height:1.6;font-weight:600;color:${C.soft};margin:0 0 20px">Hi ${esc(first)}.${p.intro ? ` ${esc(p.intro)}` : ''}</p>
+      <h1 class="um-ink" style="font-size:28px;line-height:1.12;font-weight:900;letter-spacing:-0.5px;margin:0 0 12px;color:${C.ink}">${esc(p.heading)}</h1>
+      <p class="um-soft" style="font-size:16px;line-height:1.6;font-weight:600;color:${C.soft};margin:0 0 20px">Hi ${esc(first)}.${p.intro ? ` ${esc(p.intro)}` : ''}</p>
     </td></tr>
     ${bar}
     ${card}
     <tr><td style="padding:0 28px">
-      <p style="font-size:16px;line-height:1.6;font-weight:600;color:${C.ink};margin:0 0 20px">${esc(p.body)}</p>
+      <p class="um-ink" style="font-size:16px;line-height:1.6;font-weight:600;color:${C.ink};margin:0 0 20px">${esc(p.body)}</p>
       <a href="${link}" style="display:block;text-align:center;background:${C.green};color:#ffffff;text-decoration:none;font-size:17px;font-weight:900;border-radius:16px;padding:16px 20px;border-bottom:5px solid ${C.greenD}">${esc(p.cta)}</a>
     </td></tr>
     <tr><td style="padding:28px 28px 26px">
-      <div style="border-top:2px solid ${C.line};padding-top:16px;font-size:12px;line-height:1.7;font-weight:600;color:${C.soft}">
+      <div class="um-soft um-rule" style="border-top:2px solid ${C.line};padding-top:16px;font-size:12px;line-height:1.7;font-weight:600;color:${C.soft}">
         You get these because you have a plan on Unstuck Map. Unstuck Map is a planning tool, not legal, financial or tax advice. Every choice is yours.<br>
         <a href="${SITE}" style="color:${C.greenD};text-decoration:none;font-weight:800">getunstuckmap.com</a> &middot; <a href="${stopLink}" style="color:${C.soft};text-decoration:underline">Stop these check-ins</a>
       </div>
