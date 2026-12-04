@@ -18,15 +18,13 @@ import type { Step } from '../_shared/pathNext.ts'
 export const SITE = 'https://getunstuckmap.com'
 
 /** The PATH look (wayout.css .wayout__path, Nov 2026): bright green, chunky
- *  bottom edges, white cards, heavy type.
- *  ⭐ 4 Dec 2026: white and a neutral grey, not cream. Outlook dark mode turns
- *  cream into a muddy olive; neutral greys darken to a clean grey. ⚠️ Borders, not box-shadow, make the
+ *  bottom edges, white cards, heavy type. ⚠️ Borders, not box-shadow, make the
  *  chunky edge: Outlook and some Gmail views drop box-shadow. */
 const C = {
-  page: '#F1F2F0', paper: '#FFFFFF', ink: '#23301F', soft: '#5F6956',
+  page: '#F3EEE1', paper: '#FFFDF8', ink: '#23301F', soft: '#5F6956',
   green: '#17994B', greenD: '#0F7036', greenSoft: '#DDF6E5', brand: '#117A38',
   amber: '#FFB020', amberD: '#D98500', sun: '#FFB020', sunInk: '#8A5A06',
-  sky: '#2E9BF0', skyD: '#1C74BA', line: '#E3E5E1', track: '#ECEEEA',
+  sky: '#2E9BF0', skyD: '#1C74BA', line: '#E4DECB', track: '#F1EBDD',
 }
 const FONT = "Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 
