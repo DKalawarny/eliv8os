@@ -278,7 +278,7 @@ export default function Landing() {
           <HeroVideo />
           <figcaption>
             Luis is an example. Two jobs, $300 short each month, wants to be home
-            for supper. Under a minute, sound on.
+            for supper. About a minute, sound on.
           </figcaption>
         </figure>
       </div>
