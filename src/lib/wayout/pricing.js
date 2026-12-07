@@ -185,15 +185,15 @@ export function priceShort() {
 }
 
 /**
- * ⚠️ A real promise, not a marketing line. At this volume a refund costs almost
- * nothing, and it moves the risk off the person who has the least ability to
- * carry it — which is the whole posture of the product.
+ * Cancelling is easy; there is no money-back promise. Daniel, 7 Dec: "no refund
+ * anyone could just use it and cancel" (someone could take every step in one
+ * month, then ask for it back). Cancelling stops the next month.
  */
 export function guaranteeLine() {
   // ⚠️ Nothing about money back while nothing is being taken — "refund" copy on
   // a free product reads as a script somebody forgot to switch off.
   return WAYOUT_PAYMENTS_LIVE
-    ? 'Cancel in one click, any month. If it doesn’t fit your life, say so and you get that month back. No form to fill in.'
+    ? 'Cancel in one click, any month. No form to fill in.'
     : ''
 }
 
