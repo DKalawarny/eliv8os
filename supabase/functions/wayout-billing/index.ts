@@ -97,6 +97,9 @@ Deno.serve(async (req) => {
 
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
+      // Card only (Daniel, 9 Dec): no pay-later on a monthly plan. Apple Pay and
+      // Google Pay still show; they are cards.
+      payment_method_types: ['card'],
       customer,
       currency,
       client_reference_id: user.userId,
