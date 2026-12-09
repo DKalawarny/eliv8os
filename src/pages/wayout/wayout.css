@@ -3721,6 +3721,7 @@ button,
 /* ── Payments (113): the paywall card and Daniel's payouts table ── */
 .wayout__paywall { max-width: 640px; }
 .wayout__paywall .wayout__btn { margin: 18px 0 10px; }
+.wayout__paywallfine { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--soft); }
 .wayout__payouts { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 15px; }
 .wayout__payouts th, .wayout__payouts td { text-align: left; vertical-align: top; padding: 10px 8px; border-bottom: 1px solid #E4DECB; }
 .wayout__payouts small { color: #5F6956; }

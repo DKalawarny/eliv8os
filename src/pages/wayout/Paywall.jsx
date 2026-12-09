@@ -78,6 +78,7 @@ export default function RequireSubscription({ children }) {
   return (
     <WayoutShell title="Your path">
       <div className="wayout__page wayout__paywall">
+        <p className="wayout__crumb"><Link to={`${WAYOUT_BASE}/plan`}>← Your plan</Link></p>
         {justPaid ? (
           <>
             <h1>Your payment is still on its way.</h1>
@@ -103,11 +104,10 @@ export default function RequireSubscription({ children }) {
           </button>
         )}
         {failing && state.has_customer && (
-          <p className="wayout__offerfine">Your last payment did not go through. <button className="wayout__linkbtn" onClick={manage} disabled={going}>Update your card</button></p>
+          <p className="wayout__paywallfine">Your last payment did not go through. <button className="wayout__linkbtn" onClick={manage} disabled={going}>Update your card</button></p>
         )}
-        <p className="wayout__offerfine">{guaranteeLine() || 'Cancel in one click, any month.'} Payments are handled by Stripe; we never see your card.</p>
+        <p className="wayout__paywallfine">{guaranteeLine() || 'Cancel in one click, any month.'} Payments are handled by Stripe; we never see your card.</p>
         {err && <p className="wayout__path-err" role="alert">{err}</p>}
-        <Link className="wayout__back" to={`${WAYOUT_BASE}/plan`}>Back to your plan</Link>
       </div>
     </WayoutShell>
   )
