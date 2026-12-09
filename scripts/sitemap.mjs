@@ -15,6 +15,13 @@ import { PUBLIC_PAGES, SITE_URL } from '../src/lib/seo.js'
 import { ANSWERS } from '../src/content/answers.js'
 import { SITUATIONS } from '../src/content/unstuckSituations.js'
 import { WAYOUT_SITE_URL, WAYOUT_NAME } from '../src/lib/wayout/brand.js'
+import { WAYOUT_PAYMENTS_LIVE, WAYOUT_PRICES } from '../src/lib/wayout/pricing.js'
+// ⚠️ The price in llms.txt follows the same switch as the site (CLAUDE.md: a price
+// change must reach llms.txt in the same commit). Never the inviter's share:
+// it is never marketed as a way to earn.
+const WAYOUT_COST_LINE = WAYOUT_PAYMENTS_LIVE
+  ? `The plan is free. Step-by-step help for each move is ${WAYOUT_PRICES.CAD.full} in Canada and ${WAYOUT_PRICES.USD.full} everywhere else, billed monthly, and you can cancel any time. Someone invited by a friend gets half off their first month.`
+  : 'The plan is free.'
 
 /**
  * ⭐ LASTMOD IS THE DATE THE PAGE LAST CHANGED, NEVER THE BUILD DATE.
@@ -146,7 +153,7 @@ Anyone who feels stuck and can describe their own situation: a mortgage, shift w
 
 ## What it costs
 
-The plan is free.
+${WAYOUT_COST_LINE}
 
 ## What it will not do
 

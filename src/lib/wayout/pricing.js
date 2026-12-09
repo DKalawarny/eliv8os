@@ -86,7 +86,7 @@ export const WAYOUT_PRICE_FULL = '$19 a month'
  * ⚠️ Gate, not a preference. While this is false no checkout is started and no
  * price is presented as payable.
  */
-export const WAYOUT_PAYMENTS_LIVE = false
+export const WAYOUT_PAYMENTS_LIVE = true
 
 /**
  * ⭐⭐ REFERRAL, DANIEL 17 OCT. NOT BUILT: it waits for the company and for
