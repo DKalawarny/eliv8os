@@ -46,8 +46,18 @@ Deno.serve(async (req) => {
     const planUrl = safeUrl(body.planUrl, `${SITE}/plan`)
     const admin = serviceClient()
 
-    const { data: sub } = await admin.from('wayout_subscriptions')
+    const { data: subRow } = await admin.from('wayout_subscriptions')
       .select('stripe_customer_id, status, currency').eq('user_id', user.userId).maybeSingle()
+    // ⚠️ A customer made with the TEST key does not exist for the LIVE key (and
+    // the other way round). Found 9 Dec at the switch to live: start fresh then.
+    let sub = subRow
+    if (sub?.stripe_customer_id) {
+      try { await stripe.customers.retrieve(sub.stripe_customer_id) } catch (e) {
+        if ((e as { code?: string }).code !== 'resource_missing') throw e
+        await admin.from('wayout_subscriptions').delete().eq('user_id', user.userId)
+        sub = null
+      }
+    }
 
     if (body.action === 'portal') {
       if (!sub?.stripe_customer_id) return json({ error: 'There is no subscription to manage yet.' }, 404)
