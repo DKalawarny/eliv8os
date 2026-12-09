@@ -30,6 +30,19 @@ Deno.serve(async (req: Request) => {
     if (missingTwoStep(userRes.user, token)) return json({ error: 'Two-step code required.' }, 401)
     const userId = userRes.user.id
 
+    // ⭐ 113: a deleted account must never be charged again. Stop any running
+    // subscription at Stripe FIRST; if Stripe cannot be reached, delete nothing.
+    const { data: sub } = await admin.from('wayout_subscriptions')
+      .select('stripe_subscription_id, status').eq('user_id', userId).maybeSingle()
+    const stripeKey = Deno.env.get('WAYOUT_STRIPE_SECRET_KEY')
+    if (sub?.stripe_subscription_id && stripeKey && !['canceled', 'incomplete_expired'].includes(sub.status)) {
+      const r = await fetch(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(sub.stripe_subscription_id)}`, {
+        method: 'DELETE', headers: { Authorization: `Bearer ${stripeKey}` },
+      })
+      if (!r.ok && r.status !== 404) throw new Error(`subscription cancel failed: ${r.status}`)
+      await admin.from('wayout_subscriptions').update({ status: 'canceled', updated_at: new Date().toISOString() }).eq('user_id', userId)
+    }
+
     const { error: sErr } = await admin.from('wayout_sessions').delete().eq('user_id', userId)
     if (sErr) throw new Error(`plan delete failed: ${sErr.message}`)
     await admin.from('wayout_diagnostics').update({ user_id: null }).eq('user_id', userId)

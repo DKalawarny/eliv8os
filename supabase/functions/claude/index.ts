@@ -287,21 +287,18 @@ async function assertWayoutCeiling(admin: ReturnType<typeof serviceClient>, tool
 }
 
 /**
- * ⭐ THE PAID WALKTHROUGH, GATED WHERE THE MONEY IS SPENT — ready, and OFF.
- * The playbook prompt could be called by any signed-in account; the database
- * only refused to SAVE it. When payments go live, set
- * WAYOUT_PLAYBOOK_REQUIRES_PAID=true and only a paid session can generate one.
- * ⚠️ Off by default, because today the walkthrough is free for everybody.
+ * ⭐ THE PAID WALKTHROUGH, GATED WHERE THE MONEY IS SPENT. The playbook and
+ * path prompts need `wayout_has_access()` (migration 113): a live
+ * subscription, or a grandfathered account before its free date, or payments
+ * switched off (wayout_billing_settings.payments_live).
  */
 async function assertPlaybookPaid(admin: ReturnType<typeof serviceClient>, user: { userId: string }, promptKey?: string) {
   if (!promptKey?.startsWith('WAYOUT_PLAYBOOK')) return
-  if (Deno.env.get('WAYOUT_PLAYBOOK_REQUIRES_PAID') !== 'true') return
-  const { count } = await admin
-    .from('wayout_sessions')
-    .select('id', { count: 'exact', head: true })
-    .eq('user_id', user.userId)
-    .eq('status', 'paid')
-  if (!count) {
+  // ⭐ 113: one question, answered in the database. While payments are off it
+  // is true for everyone, so this needs no separate switch any more.
+  const { data: ok, error } = await admin.rpc('wayout_has_access', { p_user: user.userId })
+  if (error) throw new Error(`wayout access check: ${error.message}`)
+  if (!ok) {
     const err = new Error('The step-by-step is part of the subscription.')
     ;(err as Error & { code?: string }).code = 'playbook_unpaid'
     throw err

@@ -78,6 +78,8 @@ const WayoutIntake     = lazy(() => import('./pages/wayout/Intake'))
 const WayoutPlan       = lazy(() => import('./pages/wayout/Plan'))
 const WayoutPlay       = lazy(() => import('./pages/wayout/Play'))
 const WayoutPath       = lazy(() => import('./pages/wayout/Path'))
+const WayoutPaywall    = lazy(() => import('./pages/wayout/Paywall'))
+const WayoutPayouts    = lazy(() => import('./pages/wayout/Payouts'))
 const WayoutDone       = lazy(() => import('./pages/wayout/Done'))
 const WayoutChapter    = lazy(() => import('./pages/wayout/Chapter'))
 const WayoutHistory    = lazy(() => import('./pages/wayout/History'))
@@ -461,11 +463,14 @@ export default function App() {
         {/* The play-by-play for one move. Same guard as the plan — there is
             nothing here for anyone without a session, and the page itself
             sends them back if they have no map yet. */}
-        <Route path="/wayout/play/:move" element={<LazyRoute><RequireWayout><WayoutPlay /></RequireWayout></LazyRoute>} />
-        <Route path="/play/:move" element={<LazyRoute><RequireWayout><WayoutPlay /></RequireWayout></LazyRoute>} />
+        <Route path="/wayout/play/:move" element={<LazyRoute><RequireWayout><WayoutPaywall><WayoutPlay /></WayoutPaywall></RequireWayout></LazyRoute>} />
+        <Route path="/play/:move" element={<LazyRoute><RequireWayout><WayoutPaywall><WayoutPlay /></WayoutPaywall></RequireWayout></LazyRoute>} />
         {/* ⭐ The path (31 Oct 2026): the three moves as small steps. Paid half. */}
-        <Route path="/wayout/path" element={<LazyRoute><RequireWayout><WayoutPath /></RequireWayout></LazyRoute>} />
-        <Route path="/path" element={<LazyRoute><RequireWayout><WayoutPath /></RequireWayout></LazyRoute>} />
+        <Route path="/wayout/path" element={<LazyRoute><RequireWayout><WayoutPaywall><WayoutPath /></WayoutPaywall></RequireWayout></LazyRoute>} />
+        <Route path="/path" element={<LazyRoute><RequireWayout><WayoutPaywall><WayoutPath /></WayoutPaywall></RequireWayout></LazyRoute>} />
+        {/* Daniel's payouts page (113): who is owed their 20%, and "I sent it". Gated in the database (wayout_admins). */}
+        <Route path="/wayout/payouts" element={<LazyRoute><RequireWayout><WayoutPayouts /></RequireWayout></LazyRoute>} />
+        <Route path="/payouts" element={<LazyRoute><RequireWayout><WayoutPayouts /></RequireWayout></LazyRoute>} />
         {/* After the third move — the only page that asks instead of telling. */}
         {/* ⭐⭐ The door into a new chapter, and the record of every one before
             it. Both need a session and neither needs a finished plan — somebody
