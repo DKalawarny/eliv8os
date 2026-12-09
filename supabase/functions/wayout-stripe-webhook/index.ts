@@ -22,12 +22,13 @@
 // deno-lint-ignore-file no-external-import
 import Stripe from 'https://esm.sh/stripe@14.25.0?target=deno'
 import { serviceClient } from '../_shared/supabase.ts'
+import { wayoutSecret } from '../_shared/wayoutStripe.ts'
 
-const stripe = new Stripe(Deno.env.get('WAYOUT_STRIPE_SECRET_KEY') ?? '', {
+const stripe = new Stripe(wayoutSecret('WAYOUT_STRIPE_SECRET_KEY'), {
   apiVersion: '2024-06-20',
   httpClient: Stripe.createFetchHttpClient(),
 })
-const webhookSecret = Deno.env.get('WAYOUT_STRIPE_WEBHOOK_SECRET') ?? ''
+const webhookSecret = wayoutSecret('WAYOUT_STRIPE_WEBHOOK_SECRET')
 
 type Admin = ReturnType<typeof serviceClient>
 

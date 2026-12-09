@@ -20,8 +20,9 @@
 import Stripe from 'https://esm.sh/stripe@14.25.0?target=deno'
 import { json, preflight } from '../_shared/cors.ts'
 import { authedUser, serviceClient } from '../_shared/supabase.ts'
+import { wayoutSecret } from '../_shared/wayoutStripe.ts'
 
-const stripe = new Stripe(Deno.env.get('WAYOUT_STRIPE_SECRET_KEY') ?? '', {
+const stripe = new Stripe(wayoutSecret('WAYOUT_STRIPE_SECRET_KEY'), {
   apiVersion: '2024-06-20',
   httpClient: Stripe.createFetchHttpClient(),
 })
@@ -38,7 +39,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return preflight()
   try {
     if (req.method !== 'POST') return json({ error: 'POST only' }, 405)
-    if (!Deno.env.get('WAYOUT_STRIPE_SECRET_KEY')) return json({ error: 'Payments are not set up yet.' }, 503)
+    if (!wayoutSecret('WAYOUT_STRIPE_SECRET_KEY')) return json({ error: 'Payments are not set up yet.' }, 503)
     const user = await authedUser(req)
     const body = await req.json().catch(() => ({})) as { action?: string; paidUrl?: string; planUrl?: string }
     const paidUrl = safeUrl(body.paidUrl, `${SITE}/path?paid=1`)

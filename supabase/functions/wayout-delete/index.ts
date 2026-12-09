@@ -16,6 +16,7 @@
  */
 import { json, preflight } from '../_shared/cors.ts'
 import { serviceClient, missingTwoStep } from '../_shared/supabase.ts'
+import { wayoutSecret } from '../_shared/wayoutStripe.ts'
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return preflight()
@@ -34,7 +35,7 @@ Deno.serve(async (req: Request) => {
     // subscription at Stripe FIRST; if Stripe cannot be reached, delete nothing.
     const { data: sub } = await admin.from('wayout_subscriptions')
       .select('stripe_subscription_id, status').eq('user_id', userId).maybeSingle()
-    const stripeKey = Deno.env.get('WAYOUT_STRIPE_SECRET_KEY')
+    const stripeKey = wayoutSecret('WAYOUT_STRIPE_SECRET_KEY')
     if (sub?.stripe_subscription_id && stripeKey && !['canceled', 'incomplete_expired'].includes(sub.status)) {
       const r = await fetch(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(sub.stripe_subscription_id)}`, {
         method: 'DELETE', headers: { Authorization: `Bearer ${stripeKey}` },
