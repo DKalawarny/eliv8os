@@ -37,10 +37,6 @@ export function Sheet({ children, onClose }) {
 let fire = null
 
 /** Chime, haptic and a short burst of colour. Only ever from a tap. */
-/** Just the colour, for a moment nobody tapped (sound needs a tap first). */
-// eslint-disable-next-line react-refresh/only-export-components -- a trigger
-export function burst() { fire?.() }
-
 // eslint-disable-next-line react-refresh/only-export-components -- a trigger, shared with the path
 export function celebrate() {
   tick()
@@ -48,6 +44,10 @@ export function celebrate() {
   chime()
   fire?.()
 }
+
+/** Just the colour, for a moment nobody tapped (sound needs a tap first). */
+// eslint-disable-next-line react-refresh/only-export-components -- a trigger
+export function burst() { fire?.() }
 
 let ac = null
 function chime() {

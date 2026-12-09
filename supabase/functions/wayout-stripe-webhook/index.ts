@@ -46,6 +46,18 @@ async function saveSubscription(admin: Admin, sub: Stripe.Subscription) {
   const customer = typeof sub.customer === 'string' ? sub.customer : sub.customer.id
   const userId = await userFor(admin, customer, sub.metadata)
   if (!userId) { console.error('[wayout-webhook] no user for subscription', sub.id); return }
+  // ⚠️ Audit 9 Dec: an ended subscription must never overwrite a DIFFERENT one
+  // that is still running (two checkouts, or a late event for the old one).
+  const ENDED = ['canceled', 'incomplete_expired', 'unpaid']
+  if (ENDED.includes(sub.status)) {
+    const { data: cur } = await admin.from('wayout_subscriptions')
+      .select('stripe_subscription_id, status').eq('user_id', userId).maybeSingle()
+    if (cur?.stripe_subscription_id && cur.stripe_subscription_id !== sub.id
+        && ['active', 'trialing', 'past_due'].includes(cur.status)) {
+      console.log('[wayout-webhook] ignoring ended', sub.id, 'while', cur.stripe_subscription_id, 'runs')
+      return
+    }
+  }
   const { error } = await admin.from('wayout_subscriptions').upsert({
     user_id: userId,
     stripe_customer_id: customer,
@@ -56,6 +68,9 @@ async function saveSubscription(admin: Admin, sub: Stripe.Subscription) {
     cancel_at_period_end: sub.cancel_at_period_end,
     updated_at: new Date().toISOString(),
   }, { onConflict: 'user_id' })
+  // A deleted account (wayout-delete cancels first, then removes the login):
+  // nothing to save, and a 500 would make Stripe retry for three days.
+  if (error?.code === '23503') { console.log('[wayout-webhook] account gone, skipping', sub.id); return }
   if (error) throw new Error(`save subscription: ${error.message}`)
 }
 
@@ -115,6 +130,7 @@ Deno.serve(async (req) => {
           p_fingerprint: fingerprint,
           p_paid_at: new Date((inv.status_transitions?.paid_at ?? inv.created) * 1000).toISOString(),
         })
+        if (error?.code === '23503') { console.log('[wayout-webhook] account gone, invoice', inv.id); break }
         if (error) throw new Error(`record invoice: ${error.message}`)
         console.log('[wayout-webhook] invoice', inv.id, data)
         break
@@ -122,6 +138,12 @@ Deno.serve(async (req) => {
       case 'charge.refunded':
       case 'charge.dispute.created': {
         const obj = event.data.object as Stripe.Charge | Stripe.Dispute
+        // A partial refund (a goodwill dollar back) does not take the whole
+        // share; only a full refund or a dispute does. Audit 9 Dec.
+        if (event.type === 'charge.refunded' && !(obj as Stripe.Charge).refunded) {
+          console.log('[wayout-webhook] partial refund, share kept', (obj as Stripe.Charge).id)
+          break
+        }
         const chargeId = event.type === 'charge.refunded'
           ? (obj as Stripe.Charge).id
           : (typeof (obj as Stripe.Dispute).charge === 'string' ? (obj as Stripe.Dispute).charge as string : ((obj as Stripe.Dispute).charge as Stripe.Charge).id)

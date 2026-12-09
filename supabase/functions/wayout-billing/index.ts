@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
     const admin = serviceClient()
 
     const { data: sub } = await admin.from('wayout_subscriptions')
-      .select('stripe_customer_id, status').eq('user_id', user.userId).maybeSingle()
+      .select('stripe_customer_id, status, currency').eq('user_id', user.userId).maybeSingle()
 
     if (body.action === 'portal') {
       if (!sub?.stripe_customer_id) return json({ error: 'There is no subscription to manage yet.' }, 404)
@@ -71,7 +71,9 @@ Deno.serve(async (req) => {
       .select('answers').eq('user_id', user.userId)
       .order('created_at', { ascending: false }).limit(1).maybeSingle()
     const region = String((sess?.answers as Record<string, unknown> | null)?.region ?? '').toLowerCase()
-    const currency = region === 'ca' ? 'cad' : 'usd'
+    // ⚠️ A Stripe customer is fixed to the currency of their first subscription;
+    // asking for another one later fails. Keep theirs (audit 9 Dec).
+    const currency = sub?.currency || (region === 'ca' ? 'cad' : 'usd')
 
     // A friend gets half off, on the first payment only.
     const [{ data: ref }, { count: paidBefore }] = await Promise.all([
@@ -80,6 +82,18 @@ Deno.serve(async (req) => {
     ])
     const friend = !!ref && !paidBefore
     const coupon = Deno.env.get('WAYOUT_STRIPE_FRIEND_COUPON') || 'FRIEND_HALF_FIRST'
+
+    // ⚠️ Ask Stripe, not only our copy: a second tab or a retry must not start a
+    // second subscription while one is still open (audit 9 Dec).
+    if (sub?.stripe_customer_id) {
+      const open = await stripe.subscriptions.list({ customer: sub.stripe_customer_id, status: 'all', limit: 10 })
+      const still = open.data.find(x => ['active', 'trialing', 'past_due', 'unpaid', 'incomplete'].includes(x.status))
+      if (still) {
+        return json({ error: still.status === 'active' || still.status === 'trialing'
+          ? 'You already have the step-by-step help.'
+          : 'Your subscription needs a card update. Use Manage or cancel on your account page.', already: true }, 409)
+      }
+    }
 
     // One Stripe customer per person, made once and kept.
     let customer = sub?.stripe_customer_id ?? null

@@ -63,8 +63,10 @@ export default function RequireSubscription({ children }) {
 
   const price = priceFor(region)
   const half = (price.cents * (1 - WAYOUT_FRIEND_DISCOUNT) / 100).toFixed(2)
-  const ended = ['canceled', 'unpaid', 'incomplete_expired'].includes(state.status)
-  const failing = state.status === 'past_due' || state.status === 'incomplete'
+  // A subscription that is still open but unpaid is fixed with a card update,
+  // never a second checkout (audit 9 Dec).
+  const ended = ['canceled', 'incomplete_expired'].includes(state.status)
+  const failing = ['past_due', 'incomplete', 'unpaid'].includes(state.status)
 
   async function go() {
     setGoing(true); setErr('')
@@ -98,13 +100,16 @@ export default function RequireSubscription({ children }) {
         {state.friend_discount && !justPaid && (
           <p className="wayout__lead"><b>A friend invited you, so your first month is half off: {price.label.replace(/\d+(\.\d+)?$/, '')}{half}.</b></p>
         )}
-        {!justPaid && (
+        {!justPaid && !(failing && state.has_customer) && (
           <button className="wayout__btn wayout__btn--sun" onClick={go} disabled={going}>
             {going ? 'Opening checkout…' : ended ? `Start again, ${price.full}` : `Start your path, ${price.full}`}
           </button>
         )}
         {failing && state.has_customer && (
-          <p className="wayout__paywallfine">Your last payment did not go through. <button className="wayout__linkbtn" onClick={manage} disabled={going}>Update your card</button></p>
+          <>
+            <p className="wayout__lead">Your last payment did not go through. Update your card and your steps open again.</p>
+            <button className="wayout__btn wayout__btn--sun" onClick={manage} disabled={going}>{going ? 'Opening…' : 'Update your card'}</button>
+          </>
         )}
         <p className="wayout__paywallfine">{guaranteeLine() || 'Cancel in one click, any month.'} Payments are handled by Stripe; we never see your card.</p>
         {err && <p className="wayout__path-err" role="alert">{err}</p>}

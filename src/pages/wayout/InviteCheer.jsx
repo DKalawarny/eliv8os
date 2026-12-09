@@ -31,7 +31,11 @@ export default function InviteCheer() {
         const { data: { session } } = await supabase.auth.getSession()
         const uid = session?.user?.id
         if (!uid) return
-        const friends = (await myInvites()).flatMap(i => i.friends ?? [])
+        const invites = await myInvites()
+        // ⭐ Each friend by a key that does not change (their link + when they
+        // joined), so the sheet names the friend who is NEW, never just the
+        // first named one (audit 9 Dec).
+        const friends = invites.flatMap(i => (i.friends ?? []).map(f => ({ ...f, key: `${i.code}:${f.joined}` })))
         const paying = friends.filter(f => f.paying)
         const earned = {}
         for (const f of friends) if (Number(f.earned_cents) > 0) earned[f.currency] = (earned[f.currency] || 0) + Number(f.earned_cents)
@@ -39,19 +43,20 @@ export default function InviteCheer() {
         const key = `wayout:cheer:${uid}`
         let seen = null
         try { seen = JSON.parse(localStorage.getItem(key) || 'null') } catch { seen = null }
-        const prevPaying = seen?.paying ?? 0
+        const seenPayers = new Set(Array.isArray(seen?.payers) ? seen.payers : [])
         const prevEarned = seen?.earned ?? {}
-        const save = () => { try { localStorage.setItem(key, JSON.stringify({ paying: paying.length, earned })) } catch { /* private mode */ } }
+        const save = () => { try { localStorage.setItem(key, JSON.stringify({ payers: paying.map(f => f.key), earned })) } catch { /* private mode */ } }
 
         // What is new since they last looked.
         const gained = Object.entries(earned)
           .map(([currency, cents]) => ({ currency, cents: cents - (prevEarned[currency] || 0) }))
           .filter(g => g.cents > 0)
-        const newPayers = paying.length - prevPaying
+        const fresh = paying.filter(f => !seenPayers.has(f.key))
+        const newPayers = fresh.length
         if (!gained.length && newPayers <= 0) { save(); return }
 
         // Name a friend only if exactly one is new and they chose to be named.
-        const named = newPayers === 1 ? paying.find(f => f.name)?.name : null
+        const named = newPayers === 1 ? fresh[0].name : null
         const who = named || (newPayers > 1 ? `${newPayers} people you invited` : 'Someone you invited')
         if (off) return
         setNews({ gained, newPayers, who, save })
