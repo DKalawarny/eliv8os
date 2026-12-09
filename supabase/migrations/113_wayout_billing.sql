@@ -344,7 +344,8 @@ returns json language sql stable security definer set search_path = public as $$
           'paying', exists (select 1 from public.wayout_subscriptions w where w.user_id = r.friend_id and w.status in ('active', 'trialing', 'past_due')),
           'earned_cents', (select coalesce(sum(e.share_cents), 0) from public.wayout_referral_earnings e
                             where e.inviter_id = auth.uid() and e.friend_id = r.friend_id and e.status = 'earned'),
-          'currency', (select e.currency from public.wayout_referral_earnings e
+          -- Upper case: the browser's money() reads 'CAD' / 'USD'; Stripe sends lower.
+          'currency', (select upper(e.currency) from public.wayout_referral_earnings e
                         where e.inviter_id = auth.uid() and e.friend_id = r.friend_id order by e.created_at desc limit 1),
           'joined', r.created_at) order by r.created_at desc)
         from public.wayout_referrals r where r.invite_id = i.id

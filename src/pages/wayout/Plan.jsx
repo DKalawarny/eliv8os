@@ -4,6 +4,7 @@ import { hasEliv8Business } from '../../lib/handoffs'
 import { InviteIntro, InviteCodeBox } from './InviteIntro'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import WayoutShell from './WayoutShell'
+import InviteCheer from './InviteCheer'
 import {
   loadOrCreateSession, loadSessionById, generateMap, countRebuild, insistOn, wantPlaybook, loadProgress,
   askAboutPlan, chooseBetween, savePlanThread, saveAnswers, chapterChain, saveMapKeepingLast, restorePreviousMap,
@@ -1109,6 +1110,7 @@ export function Map({
 
   return (
     <WayoutShell title="Your plan" wide>
+      <InviteCheer />
       {/* 🔴 ERRORS WERE INVISIBLE WHENEVER A PLAN WAS ON SCREEN. Only the empty
           state rendered them, so a failed tick, note, restore or "I want this
           one anyway" did nothing visible and quietly reverted on reload. */}

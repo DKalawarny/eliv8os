@@ -32,7 +32,7 @@ export default function Payouts() {
     if (error) { setErr(/not allowed/.test(error.message) ? 'This page is only for the account that runs Unstuck Map.' : error.message); return }
     setData(data)
   }, [])
-  useEffect(() => { load() }, [load])
+  useEffect(() => { const t = setTimeout(load, 0); return () => clearTimeout(t) }, [load])
 
   async function markSent(p) {
     const key = `${p.inviter_id}:${p.currency}`

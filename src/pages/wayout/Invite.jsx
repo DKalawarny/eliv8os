@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import WayoutShell from './WayoutShell'
+import InviteCheer from './InviteCheer'
 import { Confirm } from './PlanThread'
 import { WAYOUT_BASE } from '../../lib/wayout/brand'
 import { WAYOUT_REFERRAL_LIVE, WAYOUT_FRIEND_DISCOUNT_LABEL, WAYOUT_FRIEND_DISCOUNT_THEIR, WAYOUT_CODE_DAYS, WAYOUT_REFERRAL_SHARE_LABEL, WAYOUT_REFERRAL_ANNOUNCED, referralLine } from '../../lib/wayout/pricing'
@@ -98,6 +99,7 @@ export default function Invite() {
 
   return (
     <WayoutShell title={WAYOUT_REFERRAL_LIVE ? 'Give a friend a head start' : 'Invite people'} wide>
+      <InviteCheer />
       <div className="wayout__inv2">
         <p className="wayout__crumb"><Link to={`${WAYOUT_BASE}/plan`}>← Back to your plan</Link></p>
 
