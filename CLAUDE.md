@@ -1037,8 +1037,21 @@ three, and never compared the numbers. ⭐ **And a claim that has to be right in
 more than two files belongs in ONE** — the same reason `pricing.js` owns the
 price; `brand.js` now owns the time promise.
 
+⭐⭐ **9 DEC 2026: UNSTUCK PAYMENTS ARE BUILT, VERIFIED IN TEST MODE, AND OFF.**
+Own Stripe account "Unstuck Map" (acct_1UkcyyDnFS9bsqSU, org Sarlia Digital Inc.).
+Migrations 113 + 114, functions `wayout-billing` (checkout/portal) and
+`wayout-stripe-webhook` (`--no-verify-jwt`), secrets `WAYOUT_STRIPE_SECRET_KEY`,
+`WAYOUT_STRIPE_WEBHOOK_SECRET`, `WAYOUT_STRIPE_PRICE_ID` (TEST values today).
+Access = `wayout_has_access()`; the guards and the claude function ask it.
+**Going live is TWO switches together:** `WAYOUT_PAYMENTS_LIVE = true` in
+pricing.js (copy, paywall, congrats sheet) AND `select wayout_go_live(null)` in
+the database (no grace period, Daniel 9 Dec). Live price
+price_1UkdWoDnFS9bsqSUzBQpnQK0; live webhook endpoint still to create (same 7
+events). Payouts: Daniel e-Transfers from /payouts; `payouts_live` stays false
+until a lawyer reads the invite terms. Notes: memory project_unstuck_referral.md.
+
 🔴 **NOT DONE — in the order it matters:**
-1. **Payments.** `WAYOUT_PAYMENTS_LIVE = false`. Needs a live Stripe
+1. **Payments (superseded by the 9 Dec note above; kept for history).** `WAYOUT_PAYMENTS_LIVE = false`. Needs a live Stripe
    **RECURRING** price at $29, its id in `STRIPE_PRICE_ID_WAYOUT`, a `wayout`
    branch in `stripe-webhook` setting `status='paid'`, and **migration 055
    reverted in the same commit** (⭐ and the path guard in **102**, same one-line
