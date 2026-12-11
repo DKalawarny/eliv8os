@@ -1037,17 +1037,19 @@ three, and never compared the numbers. ⭐ **And a claim that has to be right in
 more than two files belongs in ONE** — the same reason `pricing.js` owns the
 price; `brand.js` now owns the time promise.
 
-⭐⭐ **9 DEC 2026: UNSTUCK PAYMENTS ARE BUILT, VERIFIED IN TEST MODE, AND OFF.**
+⭐⭐ **10 DEC 2026: UNSTUCK PAYMENTS ARE LIVE** (built + test-mode verified 9 Dec).
 Own Stripe account "Unstuck Map" (acct_1UkcyyDnFS9bsqSU, org Sarlia Digital Inc.).
 Migrations 113 + 114, functions `wayout-billing` (checkout/portal) and
 `wayout-stripe-webhook` (`--no-verify-jwt`), secrets `WAYOUT_STRIPE_SECRET_KEY`,
-`WAYOUT_STRIPE_WEBHOOK_SECRET`, `WAYOUT_STRIPE_PRICE_ID` (TEST values today).
+`WAYOUT_STRIPE_WEBHOOK_SECRET`, `WAYOUT_STRIPE_PRICE_ID` (LIVE values since 10 Dec; the key is a restricted rk_live_).
+A stored test customer gives resource_missing under the live key: wayout-billing
+deletes that row and starts fresh.
 Access = `wayout_has_access()`; the guards and the claude function ask it.
-**Going live is TWO switches together:** `WAYOUT_PAYMENTS_LIVE = true` in
+**Both switches are ON (10 Dec); turning off is the same two together:** `WAYOUT_PAYMENTS_LIVE = true` in
 pricing.js (copy, paywall, congrats sheet) AND `select wayout_go_live(null)` in
 the database (no grace period, Daniel 9 Dec). Live price
-price_1UkdWoDnFS9bsqSUzBQpnQK0; live webhook endpoint still to create (same 7
-events). Payouts: Daniel e-Transfers from /payouts; `payouts_live` stays false
+price_1UkdWoDnFS9bsqSUzBQpnQK0; live webhook endpoint created (same 7 events).
+⏳ First REAL card payment not yet made (Daniel pays C$19 himself, then cancel + refund). Payouts: Daniel e-Transfers from /payouts; `payouts_live` stays false
 until a lawyer reads the invite terms. Notes: memory project_unstuck_referral.md.
 
 🔴 **NOT DONE — in the order it matters:**
