@@ -3727,3 +3727,7 @@ button,
 .wayout__payouts small { color: #5F6956; }
 .wayout__payouts input { display: block; width: 100%; margin-bottom: 6px; padding: 6px 8px; border: 1px solid #E4DECB; border-radius: 8px; font: inherit; }
 .wayout__billing { margin: 24px 0; }
+/* 115: friend code on the paywall */
+.wayout__codeform { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; max-width: 360px; }
+.wayout__codeform .wayout__btn { margin: 4px 0 0; align-self: flex-start; }
+.wayout__paywall > .wayout__linkbtn { margin: 4px 0 8px; }

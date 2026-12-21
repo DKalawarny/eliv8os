@@ -146,6 +146,8 @@ function BillingPanel() {
   else if (b.status === 'past_due') line = 'Your last payment did not go through. Update your card to keep your steps.'
   else if (live) line = `Your step-by-step help renews on ${billingDate(b.current_period_end)}. Cancel any time and you keep it until then.`
   else if (b.has_access && b.free_until) line = `Your steps are free until ${billingDate(b.free_until)}.`
+  // 115: a "3 months free" code. Nothing renews and no card is on file.
+  else if (b.has_access && b.code_free_until) line = `Your code gives you the steps free until ${billingDate(b.code_free_until)}. No card is on file, so nothing will be charged.`
 
   async function manage() {
     setBusy(true); setErr('')

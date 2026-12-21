@@ -4,7 +4,7 @@ import WayoutShell from './WayoutShell'
 import { supabase } from '../../lib/supabase'
 import { WAYOUT_BASE } from '../../lib/wayout/brand'
 import { WAYOUT_PAYMENTS_LIVE, WAYOUT_FRIEND_DISCOUNT, priceFor, guaranteeLine } from '../../lib/wayout/pricing'
-import { loadBillingState, startCheckout, openBillingPortal, waitForAccess } from '../../lib/wayout/billing'
+import { loadBillingState, startCheckout, openBillingPortal, waitForAccess, redeemCode, billingDate } from '../../lib/wayout/billing'
 
 /**
  * ⭐ THE ONE DOOR TO THE PAID HALF (migration 113). The path and the
@@ -22,6 +22,10 @@ export default function RequireSubscription({ children }) {
   const [err, setErr] = useState('')
   const [region, setRegion] = useState('')
   const [going, setGoing] = useState(false)
+  const [codeOpen, setCodeOpen] = useState(false)
+  const [code, setCode] = useState('')
+  const [codeErr, setCodeErr] = useState('')
+  const [codeEnded, setCodeEnded] = useState(false)
   const justPaid = params.get('paid') === '1'
 
   useEffect(() => {
@@ -68,10 +72,25 @@ export default function RequireSubscription({ children }) {
   const ended = ['canceled', 'incomplete_expired'].includes(state.status)
   const failing = ['past_due', 'incomplete', 'unpaid'].includes(state.status)
 
-  async function go() {
+  async function go(fullPrice = false) {
     setGoing(true); setErr('')
-    try { await startCheckout() } catch (e) { setErr(e.message); setGoing(false) }
+    try { await startCheckout({ fullPrice }) } catch (e) { setErr(e.message); setCodeEnded(!!e.codeEnded); setGoing(false) }
   }
+  // 115: a friend code. The database checks it; we only ask again afterwards.
+  async function applyCode(e) {
+    e.preventDefault()
+    if (!code.trim()) return
+    setGoing(true); setCodeErr('')
+    try {
+      await redeemCode(code)
+      setState(await loadBillingState())
+      setCodeOpen(false)
+    } catch (e2) { setCodeErr(e2.message) }
+    setGoing(false)
+  }
+  const cardMonth = state.card_month && !justPaid
+  const freeEnded = state.code_free_until && new Date(state.code_free_until) <= new Date()
+  const firstBill = billingDate(new Date(Date.now() + 30 * 864e5).toISOString())
   async function manage() {
     setGoing(true); setErr('')
     try { await openBillingPortal() } catch (e) { setErr(e.message); setGoing(false) }
@@ -97,13 +116,32 @@ export default function RequireSubscription({ children }) {
             <p className="wayout__lead">Each of your three moves broken into small steps, some only ten minutes, in the order that works. Tick them off and watch your path fill in. Cancel any time.</p>
           </>
         )}
-        {state.friend_discount && !justPaid && (
+        {freeEnded && !justPaid && (
+          <p className="wayout__lead">Your free months ended on {billingDate(state.code_free_until)}. Everything you did is still here.</p>
+        )}
+        {cardMonth && (
+          <p className="wayout__lead"><b>Your code is in: your first month is free.</b> You add a card at checkout and nothing is charged until about {firstBill}. Cancel before then and you pay nothing.</p>
+        )}
+        {state.friend_discount && !cardMonth && !justPaid && (
           <p className="wayout__lead"><b>A friend invited you, so your first month is half off: {price.label.replace(/\d+(\.\d+)?$/, '')}{half}.</b></p>
         )}
         {!justPaid && !(failing && state.has_customer) && (
           <button className="wayout__btn wayout__btn--sun" onClick={go} disabled={going}>
-            {going ? 'Opening checkout…' : ended ? `Start again, ${price.full}` : `Start your path, ${price.full}`}
+            {going ? 'Opening checkout…' : cardMonth ? 'Start your free month' : ended ? `Start again, ${price.full}` : `Start your path, ${price.full}`}
           </button>
+        )}
+        {!justPaid && !failing && !state.has_code && (
+          codeOpen ? (
+            <form className="wayout__codeform" onSubmit={applyCode}>
+              <label htmlFor="wayout-code" className="wayout__paywallfine">Your code</label>
+              <input id="wayout-code" className="wayout__input" value={code} autoComplete="off" autoCapitalize="characters"
+                spellCheck={false} maxLength={40} onChange={e => setCode(e.target.value)} />
+              <button type="submit" className="wayout__btn" disabled={going || !code.trim()}>{going ? 'Checking…' : 'Use code'}</button>
+              {codeErr && <p className="wayout__path-err" role="alert">{codeErr}</p>}
+            </form>
+          ) : (
+            <button type="button" className="wayout__linkbtn" onClick={() => setCodeOpen(true)}>Have a code?</button>
+          )
         )}
         {failing && state.has_customer && (
           <>
@@ -113,6 +151,9 @@ export default function RequireSubscription({ children }) {
         )}
         <p className="wayout__paywallfine">{guaranteeLine() || 'Cancel in one click, any month.'} Payments are handled by Stripe; we never see your card.</p>
         {err && <p className="wayout__path-err" role="alert">{err}</p>}
+        {codeEnded && (
+          <button className="wayout__btn" onClick={() => go(true)} disabled={going}>Continue at {price.full}</button>
+        )}
       </div>
     </WayoutShell>
   )

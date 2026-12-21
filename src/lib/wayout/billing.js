@@ -22,23 +22,46 @@ export function returnUrls() {
   return { paidUrl: `${o}${WAYOUT_BASE}/path?paid=1`, planUrl: `${o}${WAYOUT_BASE}/plan` }
 }
 
-async function billing(action) {
+async function billing(action, extra = {}) {
   const { data, error } = await supabase.functions.invoke('wayout-billing', {
-    body: { action, ...returnUrls() },
+    body: { action, ...returnUrls(), ...extra },
   })
   if (error) {
     // functions.invoke hides the body on a non-2xx; read it for the sentence.
     let msg = 'That did not go through. Try again in a moment.'
-    try { const b = await error.context?.json?.(); if (b?.error) msg = b.error } catch { /* keep the default */ }
-    throw new Error(msg)
+    let codeEnded = false
+    try { const b = await error.context?.json?.(); if (b?.error) msg = b.error; codeEnded = !!b?.code_ended } catch { /* keep the default */ }
+    const e = new Error(msg)
+    e.codeEnded = codeEnded
+    throw e
   }
   if (!data?.url) throw new Error('That did not go through. Try again in a moment.')
   return data.url
 }
 
 /** Off to Stripe's checkout. Resolves only if it could not leave. */
-export async function startCheckout() {
-  window.location.assign(await billing('checkout'))
+export async function startCheckout({ fullPrice = false } = {}) {
+  window.location.assign(await billing('checkout', fullPrice ? { fullPrice: true } : {}))
+}
+
+const CODE_WORDS = {
+  invalid: 'That code was not recognised. Check it and try again.',
+  used_up: 'That code has ended or been used up.',
+  already: 'A code has already been used on this account.',
+  paying: 'Codes are for new members, and this account already has the step-by-step help.',
+  too_many: 'Too many tries today. Try again tomorrow.',
+}
+
+/**
+ * A friend code (migration 115). The database checks everything: the code,
+ * its cap and end date, one per person, new people only, 10 wrong tries a day.
+ * Resolves { result: 'free' | 'card_month', free_until } or throws the sentence.
+ */
+export async function redeemCode(code) {
+  const { data, error } = await supabase.rpc('wayout_redeem_code', { p_code: String(code ?? '') })
+  if (error) throw new Error('That did not go through. Try again in a moment.')
+  if (!data?.ok) throw new Error(CODE_WORDS[data?.result] || CODE_WORDS.invalid)
+  return data
 }
 
 /** Off to Stripe's manage/cancel page. */

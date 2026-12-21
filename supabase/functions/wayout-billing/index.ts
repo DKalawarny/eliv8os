@@ -15,6 +15,8 @@
  * pays C$19, everyone else US$19 (Daniel, 7 Nov). Same rule as priceFor() in
  * src/lib/wayout/pricing.js.
  * ⭐ An invited friend's FIRST payment gets the half-off coupon. Never again.
+ * ⭐ A redeemed "first month free" code (migration 115) applies its Stripe
+ *   promotion code instead. The "3 months free" code never reaches Stripe.
  */
 // deno-lint-ignore-file no-external-import
 import Stripe from 'https://esm.sh/stripe@14.25.0?target=deno'
@@ -41,7 +43,7 @@ Deno.serve(async (req) => {
     if (req.method !== 'POST') return json({ error: 'POST only' }, 405)
     if (!wayoutSecret('WAYOUT_STRIPE_SECRET_KEY')) return json({ error: 'Payments are not set up yet.' }, 503)
     const user = await authedUser(req)
-    const body = await req.json().catch(() => ({})) as { action?: string; paidUrl?: string; planUrl?: string }
+    const body = await req.json().catch(() => ({})) as { action?: string; paidUrl?: string; planUrl?: string; fullPrice?: boolean }
     const paidUrl = safeUrl(body.paidUrl, `${SITE}/path?paid=1`)
     const planUrl = safeUrl(body.planUrl, `${SITE}/plan`)
     const admin = serviceClient()
@@ -86,12 +88,32 @@ Deno.serve(async (req) => {
     const currency = sub?.currency || (region === 'ca' ? 'cad' : 'usd')
 
     // A friend gets half off, on the first payment only.
-    const [{ data: ref }, { count: paidBefore }] = await Promise.all([
+    const [{ data: ref }, { count: paidBefore }, { data: redeemed }] = await Promise.all([
       admin.from('wayout_referrals').select('friend_id').eq('friend_id', user.userId).maybeSingle(),
       admin.from('wayout_invoices').select('stripe_invoice_id', { count: 'exact', head: true }).eq('user_id', user.userId),
+      admin.from('wayout_code_redemptions').select('code, kind').eq('user_id', user.userId).maybeSingle(),
     ])
     const friend = !!ref && !paidBefore
     const coupon = Deno.env.get('WAYOUT_STRIPE_FRIEND_COUPON') || 'FRIEND_HALF_FIRST'
+
+    // 115: a "first month free" code they redeemed in the app. Stripe holds the
+    // real promotion code and enforces its own cap, end date and first-time-only
+    // rule. ⚠️ If it no longer works there, STOP and say so: never send someone
+    // who was promised a free month to a full-price checkout. They can choose
+    // full price (fullPrice: true). Stripe takes one discount, so the code (the
+    // bigger one) wins over the invite's half off.
+    let promo: string | null = null
+    if (redeemed?.kind === 'stripe' && !paidBefore && body.fullPrice !== true) {
+      const { data: row } = await admin.from('wayout_codes').select('stripe_code').eq('code', redeemed.code).maybeSingle()
+      if (row?.stripe_code) {
+        const found = await stripe.promotionCodes.list({ code: row.stripe_code, active: true, limit: 1 })
+        promo = found.data[0]?.id ?? null
+      }
+      if (!promo) {
+        console.error('[wayout-billing] promotion code not active in Stripe for code', redeemed.code)
+        return json({ error: 'Your free-month code has ended, so this checkout would charge the full price.', code_ended: true }, 409)
+      }
+    }
 
     // ⚠️ Ask Stripe, not only our copy: a second tab or a retry must not start a
     // second subscription while one is still open (audit 9 Dec).
@@ -128,7 +150,9 @@ Deno.serve(async (req) => {
       currency,
       client_reference_id: user.userId,
       line_items: [{ price: priceId, quantity: 1 }],
-      ...(friend ? { discounts: [{ coupon }] } : { allow_promotion_codes: false }),
+      ...(promo ? { discounts: [{ promotion_code: promo }] }
+        : friend ? { discounts: [{ coupon }] }
+        : { allow_promotion_codes: false }),
       subscription_data: { metadata: { user_id: user.userId, app: 'unstuck' } },
       metadata: { user_id: user.userId, app: 'unstuck' },
       success_url: paidUrl,
