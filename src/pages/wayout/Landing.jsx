@@ -238,6 +238,14 @@ export default function Landing() {
               ("a house with debt against it… a job that pays more than the next
               one would… a year of night shifts"). Recognition works when a
               person meets their own situation twice, not two different lists. */}
+          {/* ⭐ 22 Dec 2026, a friend's first look: "if I wasn't looking for
+              this app I wouldn't at first really know what I was doing." The
+              one plain sentence that told her was in the FOOTER ("a planning
+              tool"). It belongs here, said once, before anything clever. */}
+          <p className="wayout__herowhat">
+            {WAYOUT_NAME} is a planning tool. Answer questions about your money,
+            your work and your time, and get your next three moves, in order.
+          </p>
           <p className="wayout__herolead">
             {WAYOUT_TAGLINE} Your house, your debt, your job, your hours. Find
             out what to do first and what can wait.
@@ -474,6 +482,47 @@ export default function Landing() {
               <p>
                 Each move tells you when you are ready for the next one. So you
                 finish one before you start another.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ⭐⭐ 22 Dec 2026, the same friend: "how is this better than just
+            asking ChatGPT?" Everyone who has used one will ask it, and the page
+            never answered. 🔴 EVERY LINE HERE IS A THING THE PRODUCT DOES, not a
+            hope: the questions are fixed (wayoutIntake.js), a figure that is not
+            theirs gets the plan thrown out and rewritten (mapContract.js), the
+            plan and the ticks are stored, the check-in email exists
+            (wayout-checkin). If one of those stops being true, this goes. */}
+        <section>
+          <h2 className="wayout__pitchh">Why not just ask ChatGPT?</h2>
+          <p className="wayout__pitchlead">
+            You can, and it will answer what you ask. Here is what it won’t do
+            unless you know to ask for it.
+          </p>
+          <div className="wayout__three">
+            <div>
+              <h3>It asks first.</h3>
+              <p>
+                You don’t have to know the right questions. Your money, your
+                hours, the people around you and what you won’t give up, all
+                asked before anything is written.
+              </p>
+            </div>
+            <div>
+              <h3>It checks every number.</h3>
+              <p>
+                If a plan uses a number you didn’t give, it is thrown out and
+                written again before you see it. A chat can make one up without
+                telling you.
+              </p>
+            </div>
+            <div>
+              <h3>It stays with you.</h3>
+              <p>
+                Your plan, the steps you’ve ticked and what’s changed are kept in
+                one place, and it checks in by email while you work on it. A
+                chat starts over every time.
               </p>
             </div>
           </div>

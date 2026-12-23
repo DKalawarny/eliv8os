@@ -380,6 +380,10 @@ const KIND_DAILY_CAP: Record<string, number> = {
   // ⭐ 4 Dec 2026, Daniel: three new versions a day. The first plan is also a
   // 'map', so four. A quiet retry inside one press is 'map-retry' and free.
   'wayout:map': 4,
+  // ⭐ 22 Dec 2026: the directions offered before a plan. One per plan made,
+  // plus "see other directions" on an existing one. Six is generous for a
+  // person and a floor for a script.
+  'wayout:directions': 6,
 }
 
 async function assertKindDailyCap(
@@ -682,6 +686,7 @@ Deno.serve(async (req) => {
      */
     const PINNED: Record<string, { toolId: string; kind: string }> = {
       WAYOUT_CHOOSE_PROMPT: { toolId: 'wayout', kind: 'choose' },
+      WAYOUT_DIRECTIONS_PROMPT: { toolId: 'wayout', kind: 'directions' },
     }
     const pinned   = body.promptKey ? PINNED[body.promptKey] : undefined
     // 🔴 2 Dec 2026: an Unstuck prompt sent with another toolId skipped the $5

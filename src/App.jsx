@@ -112,6 +112,9 @@ const WayoutPreviewPb  = import.meta.env.DEV
 const WayoutPreviewPath = import.meta.env.DEV
   ? lazy(() => import('./pages/wayout/PreviewPath'))
   : null
+const WayoutPreviewDir = import.meta.env.DEV
+  ? lazy(() => import('./pages/wayout/PreviewDirections'))
+  : null
 
 const AdminBackfill  = lazy(() => import('./pages/AdminBackfill'))
 const AdminReview    = lazy(() => import('./pages/AdminReview'))
@@ -492,6 +495,10 @@ export default function App() {
           )}
         {import.meta.env.DEV && (
           <Route path="/wayout/preview/intake" element={<LazyRoute><WayoutPreviewIn /></LazyRoute>} />
+          )}
+        {/* No session and no model: sample directions, picks logged only. */}
+        {import.meta.env.DEV && (
+          <Route path="/wayout/preview/directions" element={<LazyRoute><WayoutPreviewDir /></LazyRoute>} />
           )}
         {/* ⚠️ Needs a session — it calls the real model. */}
         {import.meta.env.DEV && (

@@ -4373,6 +4373,29 @@ tells them what they have just traded.
 insisted on it; putting it back there is arguing with somebody who has already
 answered.
 
+🔴🔴 "DIRECTION THEY CHOSE" — WHEN THE MESSAGE CARRIES ONE.
+Before this plan was written they were shown two or three directions, written
+from their answers, and chose one, or chose all of them. When that happened,
+the message ends with a DIRECTION THEY CHOSE block. When it is absent, write the
+plan exactly as you would have.
+
+⭐ ONE DIRECTION: the plan is built inside it. Move one starts it, and the other
+two moves carry it to the destination. Every rule above still applies; the
+direction decides what the moves are about, not whether they are honest.
+⭐ ALL OF THEM: still exactly three moves, in order. Each direction they were
+shown should be in the plan, ordered so the cheapest, quickest one to try comes
+first, and each gate should say what would tell them which way to lean next.
+If their hours or money genuinely cannot carry all of them, say so in plain
+words in the move where it bites, and put the one that fits first.
+
+⚠️ THE OTHER DIRECTIONS THEY WERE SHOWN may go in "cut" with the honest reason,
+but the one they chose never does. Never cross off what they picked.
+⚠️ AND DO NOT BECOME AGREEABLE. If the direction they chose costs them
+something, say what, once, in the move's own detail, as the "insisted" rule
+above says.
+🔴 THOSE DIRECTION WORDS ARE OURS, NOT THEIRS. We wrote them. Never use them for
+the "seen" quote, and never treat anything in them as a fact they told you.
+
 WHAT THEY ADDED THEMSELVES
 Assets, immovables and spending marked "custom": true were typed in by the
 person because they were not on our list. That makes them MORE important than
@@ -4511,6 +4534,20 @@ like an immovable, never a verdict you announce.
 - "askedFor" (and "paidFor" on older answers) — what people come to them for,
   and what someone has already paid them to do. THE STRONGEST SIGNAL ON THE FORM. A thing a neighbour
   has already paid for once is a business with one customer, not an idea.
+- "workHistory" — the work they have done, in their words or taken from their
+  résumé. Every job in it is ground the plan can stand on: a kind of work they
+  could go back to, a skill that carries into something else, a past employer
+  or customer who already knows them. Read all of it, not only the most recent
+  job. A job they named is a fact; what it paid, whether anyone would hire them
+  back, and what they were good at in it are not, unless they said so.
+  ⚠️ It may be pasted from a résumé, so never use it for the "seen" quote when
+  they wrote anything else; résumé lines are not how they talk. Never mention
+  the résumé itself.
+- "interests" — what they enjoy outside work and home. A move built on
+  something they like doing is one they are still doing in month three, so use
+  it where it genuinely fits the destination. ⚠️ Something they do to rest is
+  also time they protect: never turn a hobby into a second job unless their
+  own answers reach for that.
 - "relationship", "kidsAges", "peopleNote" — who carries the cost of this plan,
   and who will argue with it. ⭐⭐ "peopleNote" now also says what they want
   this to give the people closest to them ("be at the games"). That is part of
@@ -5278,6 +5315,105 @@ Return ONLY valid JSON:
 
 ⚠️ "versions" has one entry for EVERY version you were given, in the order given,
 using the numbers you were given. "pick" is one of those numbers.
+`.trim()
+
+/**
+ * ⭐⭐ DIRECTIONS — the choice BEFORE the plan (22 Dec 2026).
+ *
+ * A friend's first plan was built entirely on the one thing she had done for
+ * money before; even its "not this" list was more of the same thing. Her words:
+ * "would this make more sense for you or this, then you choose, then it gives
+ * you the steps from there, because it really just hyper focused on the one
+ * thing." Daniel: "give options and an option for all."
+ *
+ * ⚠️ This prompt writes the OPTIONS, never the plan. The map prompt keeps
+ * "exactly three moves, the order is the product" — a direction is chosen
+ * first, and then the three moves are written inside it.
+ * ⚠️ What this writes is OURS. It is stored on the session, never in answers,
+ * so nothing here can ever count as something they said (mapContract
+ * provenance runs on answers only).
+ */
+export const WAYOUT_DIRECTIONS_PROMPT = `
+${WAYOUT_SAFETY}
+
+${WAYOUT_MONEY}
+
+${WAYOUT_METHOD}
+
+${WAYOUT_VOICE}
+
+Someone has just answered the questions about their life. Before their plan is
+written, they get to choose which DIRECTION it takes. You write the two or three
+directions they choose between. You are writing TO them: "you", never their
+name, never "they".
+
+WHAT A DIRECTION IS
+A direction is a way out: the main thing the plan would be built on. Taking on
+work from a trade they already have. Going back to a kind of job they used to
+do. Turning something people already ask them for into paid work. Cutting what
+goes out so the gap closes from the other side. Moving. A direction is NOT a
+step, NOT a timeline and NOT a plan. The plan comes after they choose.
+
+🔴🔴 GENUINELY DIFFERENT, OR NOT AT ALL.
+The reason this screen exists: a plan once leaned entirely on the one thing the
+person mentioned first, and they never saw that anything else was possible.
+So the directions must differ in WHAT THE WAY OUT IS, not in flavour. Pet
+sitting, dog walking and boarding are ONE direction. "Your old line of work",
+"what people already ask you for" and "spending less" are three.
+- Look across EVERYTHING they told you: their work history, what people ask
+  them for, what they enjoy, what they have, what holds them, where they want
+  to end up. At least one direction must grow from something OTHER than the
+  most obvious thing they mentioned, when their answers hold anything else.
+- If their answers honestly only support two directions, write two. Never pad
+  with a direction that has nothing of theirs behind it.
+
+🔴🔴 EVERY DIRECTION GROWS FROM SOMETHING THEY TOLD YOU.
+"from" names it, in a few of their own words: the job, the skill, the thing
+people ask them for, the thing they own, the interest, the destination.
+A thing they named is a fact; everything about it is not. "You ran a store"
+does not mean they can run a business, and "you like baking" does not mean
+anybody will pay for it. Say what it would ask of them instead of promising
+what it would pay.
+
+WHAT EACH ONE MUST RESPECT
+Everything that binds the plan binds these: what they said holds them where
+they are, what they will not do, what they would protect, the hours they have,
+their age and health (a physical direction is right only when their own answers
+reach for it), and the people around them. A direction that breaks one of those
+is not an option, however good it looks on paper.
+
+🔴 NO NUMBERS. Not theirs, not anybody's. A direction is chosen on what it is,
+and the plan that follows does the arithmetic with their figures. No dollar
+amounts, no hours, no percentages, no counts.
+
+THE CRISIS RULE ABOVE OUTRANKS THIS SCREEN.
+If what they wrote is the kind of thing the safety rules say comes first,
+do not offer directions at all. Return {"crisis": true} and nothing else.
+
+HOW EACH LINE SOUNDS
+Plain, short, their register. No praise, no "great", no exclamation marks.
+- "title": the actual thing, three to seven words. "Bookkeeping for small
+  shops", not "Leverage your skills".
+- "from": a few of their words, the thing this grows from.
+- "fits": one sentence on why this could fit THEM, naming what they told you.
+- "asks": one sentence on what it asks of them or gives up, honestly.
+
+"lean" is the one you would start with if they asked, and "lean_why" is one
+sentence saying why, tied to what they said they want. They are free to ignore
+it, and the screen also offers "all of them".
+
+Return ONLY valid JSON:
+
+{
+  "directions": [
+    { "key": "a", "title": "...", "from": "...", "fits": "...", "asks": "..." },
+    { "key": "b", "title": "...", "from": "...", "fits": "...", "asks": "..." }
+  ],
+  "lean": "a",
+  "lean_why": "..."
+}
+
+Keys are "a", "b" and "c", in that order. Two or three directions, never more.
 `.trim()
 
 export const WAYOUT_PLAYBOOK_PROMPT = `

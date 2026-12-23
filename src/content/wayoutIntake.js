@@ -428,6 +428,30 @@ export const WAYOUT_SCREENS = [
         ],
       },
       {
+        /**
+         * ⭐⭐ 22 Dec 2026. A friend's plan was built entirely on the ONE thing
+         * she had done for money before, because it was the only work she had
+         * written down: "it really just hyper focused on the one thing." Her
+         * free-text answers were six to fifty characters each. Nothing asked
+         * what work she had actually done.
+         * ⭐ The résumé button (`resume: true`, see lib/wayout/resume.js) reads
+         * the file ON THEIR DEVICE. The file is never uploaded; only the text
+         * they see and can edit is saved, like any other answer.
+         * ⚠️ Optional, like everything added after launch: a required field
+         * would send everyone who already finished back into the questions.
+         */
+        key: 'workHistory',
+        kind: 'text',
+        resume: true,
+        dictate: true,
+        label: 'What work have you done so far?',
+        hint: 'Jobs, what you did in them, what you were good at. If you haven’t worked yet, say what you’ve done instead.',
+        placeholder: 'Ten years in retail, the last four running the store: the schedule, the ordering, training new people. Before that, two summers on a landscaping crew.',
+        required: false,
+        nudge: true,
+        nudgeMessage: 'A little more here gives your plan more to choose from. Every job you’ve had is something it can build on, even ones that seem unrelated.',
+      },
+      {
         key: 'assets',
         kind: 'chips',
         // ⚠️ 9 Oct: had NO label and sat straight under the hours question, so
@@ -509,6 +533,23 @@ export const WAYOUT_SCREENS = [
         kind: 'text',
         label: 'What do people ask you for help with, or have paid you for, even once?',
         placeholder: 'Fixing stuff. Hauling. A neighbour paid me twice to wash his driveway.',
+        required: false,
+        // ⭐ 22 Dec 2026: nudged now too. It is one of the two boxes the
+        // plan reads most, and a friend's answer here was nine words.
+        nudge: true,
+        nudgeMessage: 'Say a bit more if you can. Small things count here: a favour you do for people, something you get asked about.',
+      },
+      {
+        // ⭐ 22 Dec 2026, the same friend: "what are your hobbies like? What do
+        // you do outside of your home life taking care of kids?" Work and money
+        // were asked six ways; what a person enjoys was never asked at all, so
+        // a plan could not reach for it.
+        key: 'interests',
+        kind: 'text',
+        dictate: true,
+        label: 'What do you enjoy doing outside of work and home?',
+        hint: 'Hobbies, what you’d do with a free Saturday, something you’ve always wanted to try.',
+        placeholder: 'Fixing up old furniture. Long walks with the dog. I’ve always wanted to learn to bake bread properly.',
         required: false,
       },
     ],

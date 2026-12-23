@@ -113,7 +113,16 @@ export default function RequireSubscription({ children }) {
         ) : (
           <>
             <h1>Your plan is free. The steps are {price.full}.</h1>
-            <p className="wayout__lead">Each of your three moves broken into small steps, some only ten minutes, in the order that works. Tick them off and watch your path fill in. Cancel any time.</p>
+            {/* ⭐ 22 Dec 2026, a friend: "say what paying this fee gives you".
+                🔴 Only what the subscription really opens (Path + Play, the two
+                routes behind this page). Never a person: nobody is on the other
+                end, and no line here may suggest a coach or a call. */}
+            <ul className="wayout__paygets">
+              <li><b>Every move broken into small steps,</b> in the order that works. Some take ten minutes.</li>
+              <li><b>It asks before it writes them.</b> Two or three questions about your situation, so the steps fit you.</li>
+              <li><b>Stuck on a step? Ask about it.</b> You get an answer about your plan, not a general one.</li>
+              <li><b>Tick steps off</b> and watch your path fill in. Cancel any time.</li>
+            </ul>
           </>
         )}
         {freeEnded && !justPaid && (

@@ -69,7 +69,12 @@ export const PLAIN = {
       audience: 'People who follow me online',
     },
   },
-  askedFor: { kicker: 'Your time', label: 'What do people ask you to help with? Has anyone paid you for it?', hint: 'Even once counts.' },
+  workHistory: {
+    kicker: 'Your work', label: 'What work have you done so far?',
+    hint: 'Every job, what you did in it, what you were good at. If you haven’t worked yet, say what you’ve done instead: school, volunteering, raising kids.',
+  },
+  askedFor: { kicker: 'Your time', label: 'What do people ask you to help with? Has anyone paid you for it?', hint: 'Even once counts. A few sentences is better than a word.' },
+  interests: { kicker: 'About you', label: 'What do you enjoy doing outside of work and home?', hint: 'Hobbies, what you’d do with a free Saturday, something you’ve always wanted to try.' },
 
   takeHome: { kicker: 'Your money', label: 'How much do you take home each month after tax?', hint: 'Just yours. A rough number is fine.' },
   mustPay: { kicker: 'Your money', label: 'How much do your must-pay bills come to each month?', hint: 'Rent or mortgage, bills, food, gas, loan payments.' },

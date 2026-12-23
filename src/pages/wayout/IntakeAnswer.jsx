@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Dictate } from './fields'
 import { currencyFor } from '../../lib/wayout/currency'
+import { readResume } from '../../lib/wayout/resume'
 
 /**
  * One question's answer area, in the one-question-per-screen design (2 Nov
@@ -127,10 +128,85 @@ export function Answer({ field, item, value, set, region, onPick, onEnter, compa
   }
 
   return (
-    <div className="wayout__q2mic">
-      <textarea className="wayout__q2field is-long" value={value ?? ''} placeholder={field.placeholder ?? 'A sentence is enough.'}
-        onChange={e => set(e.target.value)} />
-      {mic}
+    <>
+      {field.resume && <ResumeButton value={value} set={set} />}
+      <div className="wayout__q2mic">
+        <LongText value={value} set={set}
+          placeholder={field.placeholder ?? 'Write as much as you like. A few sentences helps.'} />
+        {mic}
+      </div>
+    </>
+  )
+}
+
+/**
+ * ⭐ 22 Dec 2026, a friend: "make sure any boxes that aren't one word answers
+ * look like it's meant for more than 1 word." The box GROWS with what they
+ * write, so a long answer never sits in a little scrolling window, and the
+ * empty box is tall enough to read as "write here", not "type a word".
+ */
+function LongText({ value, set, placeholder }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(Math.max(el.scrollHeight + 4, 160), 520)}px`
+  }, [value])
+  return (
+    <textarea ref={ref} className="wayout__q2field is-long" value={value ?? ''} placeholder={placeholder}
+      onChange={e => set(e.target.value)} />
+  )
+}
+
+const REMOVED_WORDS = { email: 'email', phone: 'phone number', address: 'address', links: 'profile links' }
+function listWords(words) {
+  return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`
+}
+
+/**
+ * ⭐⭐ ADD A RÉSUMÉ, READ ON THEIR DEVICE (Daniel, 22 Dec 2026). The file is
+ * never uploaded: the browser pulls the text out, contact details are taken
+ * out, and the text lands in the box where they can read and change it before
+ * anything is saved. See lib/wayout/resume.js.
+ */
+function ResumeButton({ value, set }) {
+  const [state, setState] = useState({ busy: false, err: '', note: '' })
+  async function pick(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setState({ busy: true, err: '', note: '' })
+    try {
+      const { text, removed, cut } = await readResume(file)
+      const before = (value ?? '').trim()
+      set(before ? `${before}\n\n${text}` : text)
+      const took = removed.length
+        ? ` We took out your ${listWords(removed.map(r => REMOVED_WORDS[r]))}, since your plan doesn’t need ${removed.length === 1 && removed[0] !== 'links' ? 'it' : 'them'}.`
+        : ''
+      setState({
+        busy: false, err: '',
+        note: `Added from your résumé.${took}${cut ? ' It was long, so only the first part is here.' : ''} Read it over and change anything you like.`,
+      })
+    } catch (err) {
+      setState({ busy: false, err: err.message, note: '' })
+    }
+  }
+  return (
+    <div className="wayout__resume">
+      <p className="wayout__resumewhy">
+        <b>Have a résumé?</b> Add it and your plan can build from all the work
+        you’ve done, not just what comes to mind right now. It’s read on this
+        device. The file isn’t uploaded or kept.
+      </p>
+      <label className={`wayout__resumebtn${state.busy ? ' is-busy' : ''}`}>
+        <input type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+          onChange={pick} disabled={state.busy} />
+        {state.busy ? 'Reading it…' : 'Add your résumé (PDF or Word)'}
+      </label>
+      {state.note && <p className="wayout__resumenote" role="status">{state.note}</p>}
+      {state.err && <p className="wayout__resumeerr" role="alert">{state.err}</p>}
     </div>
   )
 }
+

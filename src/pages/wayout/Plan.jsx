@@ -9,7 +9,10 @@ import {
   loadOrCreateSession, loadSessionById, generateMap, countRebuild, insistOn, wantPlaybook, loadProgress,
   askAboutPlan, chooseBetween, savePlanThread, saveAnswers, chapterChain, saveMapKeepingLast, restorePreviousMap,
   markMoveDone, saveMoveNote, WAYOUT_MAX_REBUILDS, enforceMapContract, mapProblems, historyFor, enrichAnswers,
+  generateDirections, saveDirections,
 } from '../../lib/wayout/session'
+import Directions from './Directions'
+import { choose as chooseDirection, choiceLabel } from '../../lib/wayout/directions'
 import { WAYOUT_MAP_LABEL, WAYOUT_BASE, WAYOUT_INTAKE } from '../../lib/wayout/brand'
 import { editDestination } from '../../lib/wayout/sessionHome'
 import { tidyQuote } from '../../lib/wayout/tidyQuote'
@@ -131,6 +134,16 @@ export default function Plan() {
   const [refused, setRefused] = useState(false)
   const [error, setError]       = useState('')
   /**
+   * ⭐⭐ DIRECTIONS (22 Dec 2026): null, 'loading' or 'pick'. Before a first
+   * plan they choose which way it goes; on an existing plan, "choose a
+   * different direction" opens the same screen over it.
+   */
+  const [dirStage, setDirStage] = useState(null)
+  const [dirErr, setDirErr] = useState('')
+  // ⚠️ After editing answers the old plan is stale, so "keep my plan as it
+  // is" is not offered: they choose (or choose all) and the new plan follows.
+  const [dirNoBack, setDirNoBack] = useState(false)
+  /**
    * ⭐⭐ READING A CHAPTER YOU HAVE FINISHED. `?was=<id>` opens that plan instead
    * of the current one — the only way back to a board you worked, now that a
    * second chapter exists.
@@ -223,7 +236,10 @@ export default function Plan() {
           countRebuild(s.id, s.rebuilds)
             .then(n => setSession(c => ({ ...c, rebuilds: n })))
             .catch(() => {})
-          build(s)
+          // ⭐ Their answers changed, so the directions written from them are
+          // stale: offered fresh, and chosen again.
+          setDirNoBack(true)
+          startDirections(s, { fresh: true })
           return
         }
         loadProgress(s.id).then(p => { if (!cancelled) setProgress(p) }).catch(() => {})
@@ -244,12 +260,94 @@ export default function Plan() {
           }
         }
         // ⭐ Straight in. They asked for it by finishing the questions.
-        else build(s)
+        // ⭐⭐ 22 Dec 2026: by way of the directions, when there are any.
+        else startDirections(s)
       })
       .catch(err => { if (!cancelled) setError(err.message) })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
   }, [navigate, params, past])
+
+  /**
+   * ⭐⭐ OFFER THE DIRECTIONS, THEN BUILD INSIDE THE ONE THEY CHOOSE.
+   *
+   * 🔴 NEVER A WALL. Anything that goes wrong here (no directions worth
+   * offering, a failed call, their daily limit) falls through to the plan the
+   * way it was always written. A crisis answer goes straight to `build`, whose
+   * crisis path is the one that knows what to show.
+   * ⚠️ Chapter two and later skip this: the next-chapter plan already starts
+   * from what happened in the last one.
+   * ⚠️ Stored directions are reused, so a reload never pays twice; `fresh`
+   * is only for answers that have changed.
+   */
+  async function startDirections(s, { fresh = false, keepPlan = false } = {}) {
+    if ((s.chapter ?? 1) > 1) return build(s)
+    const stored = s.directions
+    if (!fresh && stored?.offered?.length >= 2) {
+      if (stored.chosen) return build(s)
+      setDirStage('pick')
+      return null
+    }
+    setDirStage('loading')
+    setDirErr('')
+    let dirs = null
+    try {
+      dirs = await generateDirections(s.answers ?? {})
+    } catch {
+      dirs = null
+    }
+    if (!dirs || dirs.crisis) {
+      setDirStage(null)
+      // 🔴 Asked from an existing plan ("see other directions"): a failure
+      // there must NOT rewrite the plan they did not ask to change.
+      if (keepPlan && !dirs?.crisis) {
+        setError('Other directions did not come through just now. Your plan has not changed. Try again in a little while.')
+        return null
+      }
+      // ⚠️ Answers changed and no new directions: the old choice was made
+      // from the old answers, so it stops steering the plan.
+      if (fresh && s.directions) {
+        saveDirections(s.id, null).catch(() => {})
+        patchSession({ directions: null })
+      }
+      return build(fresh ? { ...s, directions: null } : s)
+    }
+    try {
+      await saveDirections(s.id, dirs)
+    } catch {
+      // Not saved means a reload asks again; still worth showing now.
+    }
+    patchSession({ directions: dirs })
+    setDirStage('pick')
+    return null
+  }
+
+  /** "See other directions" on an existing plan. Reuses what is stored. */
+  function openDirections() {
+    const s = sessionRef.current
+    if (!s || locked) return
+    if (s.directions?.offered?.length >= 2) { setDirErr(''); setDirStage('pick'); return }
+    startDirections(s, { fresh: true, keepPlan: true })
+  }
+
+  async function pickDirection(key) {
+    const s = sessionRef.current
+    if (!s?.directions) return
+    const next = chooseDirection(s.directions, key)
+    setDirErr('')
+    try {
+      await saveDirections(s.id, next)
+    } catch (err) {
+      setDirErr(humanError(err.message))
+      return
+    }
+    patchSession({ directions: next })
+    setDirStage(null)
+    setDirNoBack(false)
+    // ⚠️ Through build, so a plan that was already there is KEPT in
+    // map_history and "put the previous plan back" undoes this like any rebuild.
+    build({ ...s, directions: next }, s.map ? 'direction' : 'rebuild')
+  }
 
   /**
    * Generate and store the map.
@@ -306,6 +404,8 @@ export default function Plan() {
           insisted: s.insisted ?? [],
           ...(saidSince.length ? { theyAlsoSaidSince: saidSince } : {}),
         }, setPass, s.move_notes, history,
+        // ⭐ The direction they chose rides in the user turn, never in answers.
+        (s.chapter ?? 1) > 1 ? null : (s.directions ?? null),
       )
       /**
        * ⭐⭐ THE PLAN BEING REPLACED IS KEPT, so the rebuild can be undone. One
@@ -690,6 +790,33 @@ export default function Plan() {
     return <CrisisNote message={crisis} region={session?.answers?.region} onBack={map ? () => { crisisShown.current = false; setCrisis(null) } : null} />
   }
 
+  // ⭐⭐ The directions, before a first plan or over an existing one.
+  if (dirStage === 'loading') {
+    return (
+      <WayoutShell title="Your plan">
+        <Working
+          foot="Up to half a minute."
+          lines={[
+            'A few ways this could go.',
+            'Each one from your own answers.',
+            'Then you choose.',
+          ]}
+        />
+      </WayoutShell>
+    )
+  }
+  if (dirStage === 'pick' && session?.directions) {
+    return (
+      <Directions
+        dirs={session.directions}
+        onPick={pickDirection}
+        onBack={map && !dirNoBack ? () => setDirStage(null) : null}
+        busy={building}
+        err={dirErr}
+      />
+    )
+  }
+
   if (error && !map) {
     return (
       <WayoutShell title="Your plan">
@@ -875,6 +1002,8 @@ export default function Plan() {
       onOpenPath={past ? null : () => navigate(`${WAYOUT_BASE}/path`)}
       pathState={session?.path_state ?? null}
       onRegenerate={!past && import.meta.env.DEV ? regenerateNow : null}
+      directionLabel={choiceLabel(session?.directions)}
+      onDirections={past || (session?.chapter ?? 1) > 1 ? null : openDirections}
       onMove={past ? null : setMoveDone}
       onInsist={past ? null : insist}
       onNote={past ? null : noteOnMove}
@@ -980,6 +1109,7 @@ export function Map({
   map, onRebuild, onRedoFromThread, onDropDraft, onRemoveVersion, onChoose, onGoWith, onBringBack, onCorrect, answers = {}, choosing = false, chooseErr = '', onRestore, onSwitchVersion, liveMap = null, threadBuild = null, threadErr = '', refused = false, onOpenPlaybook, onOpenPath = null, onRegenerate, onMove, onInsist, onNote,
   moveNotes = {}, progress, rebuilding = false, locked = false, error = '', onDismissError = null, spent = false, chapter = 1,
   thread = [], onSay = null, asking = false, past = false, earlier = [], pathState = null,
+  directionLabel = null, onDirections = null,
 }) {
   // 🔴 THIS USED TO BE LOCAL STATE AND IT WAS A LIE. A tick vanished on reload,
   // nothing read it, and the gate under every move — "move 2 starts when…" —
@@ -1213,6 +1343,17 @@ export function Map({
             {/* The honest line, beside the button (Daniel: "a suggested plan, up
                 to you"). Also why people dare to start: nothing here is final. */}
             <p className="wayout__p2calm">This is our suggestion, based on your answers. You can change any of it.</p>
+            {/* ⭐ 22 Dec 2026: which direction this plan was built around, and
+                the way to another. A plan from before directions existed gets
+                the offer too: that is the friend who asked for it. */}
+            {onDirections && (
+              <p className="wayout__p2dir">
+                {directionLabel && <>Built around {directionLabel === 'all of the directions' ? '' : 'this direction: '}<b>{directionLabel}</b>. </>}
+                <button type="button" className="wayout__p2link" onClick={onDirections} disabled={rebuilding || locked}>
+                  {directionLabel ? 'Choose a different direction' : 'See other directions your plan could take'}
+                </button>
+              </p>
+            )}
           </div>
         )}
       </header>

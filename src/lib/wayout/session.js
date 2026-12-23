@@ -10,6 +10,7 @@ import { loadDraft, clearDraft, stampDraft, draftBelongsToSomeoneElse, takeHando
 import { historyForPrompt, chapterAnswers } from './chapterHistory'
 import { readSource } from './source'
 import { claimInvite } from './invites'
+import { enforceDirections, directionBlock } from './directions'
 
 export { enforceMapContract, mapProblems } from './mapContract'
 
@@ -547,7 +548,7 @@ export function enrichAnswers(answers, moveNotes = null, history = null) {
   return out
 }
 
-export async function generateMap(answers, onProgress = () => {}, moveNotes = null, history = null) {
+export async function generateMap(answers, onProgress = () => {}, moveNotes = null, history = null, directions = null) {
   // ⭐⭐ THEIR NOTES ON MOVES RIDE IN AS FREE TEXT, AND THAT IS DELIBERATE.
   // A figure someone types into "what did we get wrong about move 2" is a
   // figure THEY gave us, so it must count as theirs for the invention guards.
@@ -601,9 +602,12 @@ export async function generateMap(answers, onProgress = () => {}, moveNotes = nu
     // ⚠️ `_carried` is the intake's own bookkeeping ("answered in the free
     // taps"), not something they told us. Never sent.
     const said = JSON.stringify(answers, (k, v) => (k === '_carried' ? undefined : v), 2)
+    // ⭐ 22 Dec 2026: the direction they chose, if they chose one. User turn
+    // only, labelled as ours, never merged into answers (see directions.js).
+    const steer = directionBlock(directions)
     const content = attempt === 1
-      ? past + said
-      : `${past}${said}\n\n`
+      ? past + said + steer
+      : `${past}${said}${steer}\n\n`
         + `REJECTED, ATTEMPT ${attempt - 1}. They have not seen it. What was wrong:\n`
         + `${problems.map(p => `  - ${p}`).join('\n')}\n\n`
         // ⚠️ SAY WHAT TO DO, NOT ONLY WHAT WAS WRONG. The first version of this
@@ -720,6 +724,47 @@ export async function generateMap(answers, onProgress = () => {}, moveNotes = nu
   }
 
   throw new Error(`The plan came back with something in it that isn’t yours (${problems.join(', ')}). Try again.`)
+}
+
+// ── Directions, before the plan (22 Dec 2026) ───────────────────────────────
+
+/**
+ * Two or three directions their plan could take, written from their answers.
+ * Returns { crisis: true }, a directions object, or null. ⚠️ NULL IS NOT AN
+ * ERROR: the caller writes the plan the way it always has. This step exists to
+ * widen a plan, and a failure in it must never stand between someone and theirs.
+ * A daily limit is the one thing passed up, so the screen can say so.
+ */
+export async function generateDirections(answers) {
+  // ⚠️ The name stays out, as in chooseBetween: a list of options addressed to
+  // "you" does not need it, and with it the model writes about them.
+  const { name: _name, _carried: _c, ...unnamed } = answers ?? {}
+  try {
+    const raw = await callClaude({
+      promptKey: 'WAYOUT_DIRECTIONS_PROMPT',
+      // ⚠️ The same library the plan reads, so a direction is something a plan
+      // can actually be built on. Cached prefix, byte-identical for everybody.
+      stableContext: `\n\nMOVES LIBRARY\n\n${movesLibraryForPrompt()}\n`,
+      messages: [{ role: 'user', content: JSON.stringify(unnamed, null, 2) }],
+      maxTokens: 900,
+      json: true,
+      model: SONNET,
+      temperature: 0,
+      toolId: TOOL_ID,
+      kind: 'directions',
+    })
+    if (crisisFrom(raw)) return { crisis: true }
+    return enforceDirections(parseModelJson(raw, 'The directions'), answers)
+  } catch (err) {
+    if (err?.code === 'kind_daily_limit') throw err
+    console.warn('[wayout] directions skipped:', err?.message ?? err)
+    return null
+  }
+}
+
+export async function saveDirections(sessionId, directions) {
+  const { error } = await supabase.from('wayout_sessions').update({ directions }).eq('id', sessionId)
+  if (error) throw new Error(error.message)
 }
 
 // ── The play-by-play ────────────────────────────────────────────────────────

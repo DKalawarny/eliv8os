@@ -1,0 +1,16 @@
+-- 116: the directions offered before a plan, and the one they chose (22 Dec 2026).
+--
+-- A friend's plan was built entirely on the one thing she had done for money
+-- before. Now, before the first plan, they see two or three directions written
+-- from their answers and choose one, or all of them.
+--
+-- ⚠️ ITS OWN COLUMN, NEVER INSIDE `answers`. The directions are words WE wrote.
+-- Everything in `answers` counts as something the person said (the invention
+-- guards in mapContract.js trust it), so putting our text there would launder
+-- it into their words. Same rule that keeps old maps out of answers.
+--
+-- Shape: { offered: [{ key, title, from, fits, asks }], lean, lean_why,
+--          chosen: 'a' | 'b' | 'c' | 'all' | null, at }
+-- The owner can already update their own row (RLS on user_id); the entitlement
+-- columns stay locked by wayout_sessions_guard_entitlement, and this is not one.
+alter table public.wayout_sessions add column if not exists directions jsonb;

@@ -3731,3 +3731,56 @@ button,
 .wayout__codeform { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; max-width: 360px; }
 .wayout__codeform .wayout__btn { margin: 4px 0 0; align-self: flex-start; }
 .wayout__paywall > .wayout__linkbtn { margin: 4px 0 8px; }
+
+/* 22 Dec 2026: the plain "what this is" line above the hero lead. */
+.wayout__herowhat {
+  font-size: 17px;
+  line-height: 1.45;
+  font-weight: 700;
+  color: var(--hero-ink, inherit);
+  margin: 22px 0 0;
+  max-width: 34ch;
+}
+.wayout__herowhat + .wayout__herolead { margin-top: 12px; }
+
+/* 22 Dec 2026: what the subscription opens, on the paywall. */
+.wayout__paygets { list-style: none; padding: 0; margin: 14px 0 22px; display: grid; gap: 10px; }
+.wayout__paygets li { position: relative; padding-left: 26px; font-size: 16px; line-height: 1.5; }
+.wayout__paygets li::before { content: ''; position: absolute; left: 4px; top: .5em; width: 10px; height: 10px; border-radius: 50%; background: var(--p-sky, #3b82f6); }
+
+/* 22 Dec 2026: long answers look like long answers, and the résumé reader. */
+.wayout__q2field.is-long { min-height: 160px; font-weight: 500; font-size: 17px; }
+.wayout__q2field.is-long::placeholder { font-weight: 500; }
+.wayout__resume { margin: 0 0 14px; padding: 14px 16px; border: 2px dashed var(--p-line); border-radius: 16px; background: #fff; }
+.wayout__resumewhy { margin: 0 0 10px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.wayout__resumebtn { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border: 2px solid var(--p-line); border-radius: 999px;
+  padding: 9px 16px; font-weight: 800; font-size: 15px; background: #fff; box-shadow: 0 3px 0 var(--p-line); color: var(--ink); }
+.wayout__resumebtn:hover { border-color: var(--p-sky); }
+.wayout__resumebtn.is-busy { opacity: .6; cursor: progress; }
+.wayout__resumebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.wayout__resumebtn:focus-within { outline: 3px solid var(--p-sky); outline-offset: 2px; }
+.wayout__resumenote { margin: 10px 0 0; font-size: 14px; color: var(--p-muted); line-height: 1.5; }
+.wayout__resumeerr { margin: 10px 0 0; font-size: 14px; color: #b42318; font-weight: 700; line-height: 1.5; }
+
+/* 22 Dec 2026: "Which way should your plan go?" */
+.wayout__dirs { max-width: 980px; margin: 0 auto; padding: 8px 0 40px; }
+.wayout__dirsh { font-size: clamp(28px, 5vw, 40px); line-height: 1.1; letter-spacing: -.02em; margin: 8px 0 10px; }
+.wayout__dirgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 24px 0 18px; }
+.wayout__dir { position: relative; display: flex; flex-direction: column; gap: 10px; text-align: left; font: inherit; color: var(--ink);
+  background: #fff; border: 2px solid var(--p-line, var(--line)); border-radius: 18px; padding: 20px 20px 18px; cursor: pointer;
+  box-shadow: 0 3px 0 var(--p-line, var(--line)); transition: border-color .15s, transform .15s; }
+.wayout__dir:hover:not(:disabled) { border-color: var(--p-sky, #3b82f6); transform: translateY(-2px); }
+.wayout__dir:focus-visible { outline: 3px solid var(--p-sky, #3b82f6); outline-offset: 2px; }
+.wayout__dir:disabled { opacity: .6; cursor: progress; }
+.wayout__dir.is-lean { border-color: var(--p-sky, #3b82f6); }
+.wayout__dir.is-all { background: var(--paper, #faf8f3); border-style: dashed; }
+.wayout__dirtag { align-self: flex-start; font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase;
+  color: #fff; background: var(--p-sky, #3b82f6); border-radius: 999px; padding: 3px 10px; }
+.wayout__dirtitle { font-size: 21px; line-height: 1.2; letter-spacing: -.01em; }
+.wayout__dirfrom { font-size: 14px; color: var(--p-muted, var(--soft)); font-style: italic; line-height: 1.45; }
+.wayout__dirtext { font-size: 15px; line-height: 1.5; }
+.wayout__dirtext em { font-style: normal; font-weight: 800; }
+.wayout__dirwhy { font-size: 14px; line-height: 1.5; color: var(--p-muted, var(--soft)); border-top: 1px solid var(--line); padding-top: 10px; }
+.wayout__dirgo { margin-top: auto; padding-top: 6px; font-weight: 800; font-size: 15px; color: var(--p-sky, #2563eb); }
+.wayout__dirfoot { font-size: 14px; color: var(--p-muted, var(--soft)); margin: 0 0 10px; }
+.wayout__p2dir { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--soft); }
