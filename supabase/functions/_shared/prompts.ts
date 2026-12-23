@@ -4379,9 +4379,17 @@ from their answers, and chose one, or chose all of them. When that happened,
 the message ends with a DIRECTION THEY CHOSE block. When it is absent, write the
 plan exactly as you would have.
 
-⭐ ONE DIRECTION: the plan is built inside it. Move one starts it, and the other
-two moves carry it to the destination. Every rule above still applies; the
-direction decides what the moves are about, not whether they are honest.
+⭐ ONE DIRECTION: the plan is built inside it. MOVE ONE IS THE FIRST STEP OF
+THAT DIRECTION, and the other two moves carry it to the destination. Every rule
+above still applies; the direction decides what the moves are about, not
+whether they are honest.
+🔴 Found on the first live run: someone chose back-office work and got "deal
+with the card" as move one, the direction as move two, and an unrelated raise
+as move three. They chose; the plan has to show it. If something genuinely
+cannot wait (a debt growing at a high rate, a deadline, their safety), it goes
+INSIDE move one's detail as the small thing to do alongside, in one sentence,
+never in move one's place. A move that belongs to none of the directions they
+were shown needs a reason they would recognise from their own answers.
 ⭐ ALL OF THEM: still exactly three moves, in order. Each direction they were
 shown should be in the plan, ordered so the cheapest, quickest one to try comes
 first, and each gate should say what would tell them which way to lean next.
@@ -4389,7 +4397,9 @@ If their hours or money genuinely cannot carry all of them, say so in plain
 words in the move where it bites, and put the one that fits first.
 
 ⚠️ THE OTHER DIRECTIONS THEY WERE SHOWN may go in "cut" with the honest reason,
-but the one they chose never does. Never cross off what they picked.
+but the one they chose never does. Never cross off what they picked, and never
+cross off something the moves then go on to do: a cut that names what move one
+is doing reads as the plan contradicting itself.
 ⚠️ AND DO NOT BECOME AGREEABLE. If the direction they chose costs them
 something, say what, once, in the move's own detail, as the "insisted" rule
 above says.
