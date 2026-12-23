@@ -1281,7 +1281,7 @@ div:first-child > .wayout__group { margin-top: 14px; }
    had hit this exact collision an hour earlier, written a comment about it, and
    then repeated it — a comment is not a guard. */
 h1.wayout__heroline {
-  font-size: clamp(54px, 7.4vw, 88px);
+  font-size: clamp(48px, 5.8vw, 72px);
   line-height: 0.9;
   letter-spacing: -0.045em;
   font-weight: 800;
@@ -3784,3 +3784,14 @@ button,
 .wayout__dirgo { margin-top: auto; padding-top: 6px; font-weight: 800; font-size: 15px; color: var(--p-sky, #2563eb); }
 .wayout__dirfoot { font-size: 14px; color: var(--p-muted, var(--soft)); margin: 0 0 10px; }
 .wayout__p2dir { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--soft); }
+
+/* 22 Dec 2026: the hook above the hero headline. */
+.wayout__herohook {
+  margin: 48px 0 0;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--hero-accent);
+}
+.wayout__herohook + h1.wayout__heroline { margin-top: 14px; }

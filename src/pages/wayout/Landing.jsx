@@ -199,8 +199,16 @@ export default function Landing() {
           {/* ⭐ "Danny invited you", for a visitor from an invite link. */}
           <InvitedNote />
 
+          {/* ⭐ 22 Dec 2026, Daniel: "needs a grab at the beginning". The hook
+              names the moment a stuck person is actually in: they have already
+              asked a chat, and nothing changed. The headline answers it. */}
+          <p className="wayout__herohook">Asked ChatGPT and still stuck?</p>
           <h1 className="wayout__heroline">
-            Three<br />moves.<br /><span>In order.</span>
+            {/* ⭐ 22 Dec 2026, Daniel picked this over "Three moves. In order."
+                after a friend asked how this is better than ChatGPT. The
+                headline now answers that; the plain line under it says what
+                the product is. */}
+            A chat forgets you.<br /><span>Your plan doesn’t.</span>
           </h1>
 
           {/* ⭐ The tagline carries the proposition now, so the lead does the
