@@ -413,6 +413,13 @@ async function doSearchLibrary({ companyId, input }) {
   })
 
   if (!chunks.length) {
+    // ⭐ 23 Dec 2026: the owner said "start with Monarch Status - December 23,
+    // 2026" and three searches came back empty, because that file had no
+    // vectors. A document named in the question is found by its NAME, whatever
+    // state its vectors are in.
+    const byTitle = await searchByTitle(companyId, query)
+    if (byTitle.length) return { payload: { query, results: byTitle, note: 'Matched by document title.' } }
+
     // Distinguish "nothing matched" from "nothing to match against" — they
     // lead to different answers, and only one of them is worth an apology.
     const { count } = await supabase
@@ -448,6 +455,38 @@ async function doSearchLibrary({ companyId, input }) {
   }))
 
   return { payload: { query, results } }
+}
+
+// Words that say nothing about WHICH document is meant.
+const TITLE_STOP = new Set(['the', 'and', 'for', 'with', 'from', 'that', 'this', 'what', 'about', 'document', 'documents', 'file', 'files', 'doc', 'docs', 'read', 'start', 'here', 'my', 'our', 'your'])
+
+/**
+ * Library documents whose title shares most of the query's words. A fallback
+ * for when vector search finds nothing — never a replacement for it.
+ */
+export async function searchByTitle(companyId, query, { limit = 2 } = {}) {
+  const words = String(query).toLowerCase().match(/[a-z0-9]+/g)?.filter(w => w.length > 2 && !TITLE_STOP.has(w)) ?? []
+  if (!words.length) return []
+  const { data: files } = await supabase
+    .from('knowledge_files')
+    .select('id, title, kind, extracted_text')
+    .eq('company_id', companyId)
+    .eq('status', 'ready')
+  return (files ?? [])
+    .map(f => {
+      const title = (f.title || '').toLowerCase()
+      const hits  = words.filter(w => title.includes(w)).length
+      return { f, hits, share: hits / words.length }
+    })
+    .filter(x => x.hits >= 2 && x.share >= 0.5 && x.f.extracted_text?.trim())
+    .sort((a, b) => b.share - a.share || b.hits - a.hits)
+    .slice(0, limit)
+    .map(({ f, share }) => ({
+      document:  f.title,
+      kind:      f.kind,
+      relevance: Number(share.toFixed(2)),
+      excerpt:   f.extracted_text.slice(0, SEARCH_EXCERPT),
+    }))
 }
 
 // ── run_tool ──────────────────────────────────────────────────────────────────

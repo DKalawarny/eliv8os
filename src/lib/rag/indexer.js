@@ -164,7 +164,7 @@ export async function indexKnowledgeFile(knowledgeFile, originalFile, onProgress
  */
 const healedThisVisit = new Set()
 
-export async function indexMissingFiles(companyId, { max = 10 } = {}) {
+export async function indexMissingFiles(companyId, { max = 10, maxChunks = 400 } = {}) {
   if (!companyId || healedThisVisit.has(companyId)) return { indexed: 0 }
   healedThisVisit.add(companyId)
 
@@ -195,5 +195,68 @@ export async function indexMissingFiles(companyId, { max = 10 } = {}) {
     }
   }
   if (indexed) console.info(`[RAG] indexed ${indexed} file(s) that had no search vectors`)
-  return { indexed }
+
+  // ⭐ 23 Dec 2026: a file with SOME vectors was never repaired, because the
+  // check above only asks whether a file has any. That day 20 uploads were
+  // partly searchable and nothing would ever have fixed them.
+  const repaired = await repairPartialFiles(companyId, { maxChunks }).catch(err => {
+    console.warn('[RAG] partial repair failed:', err)
+    return 0
+  })
+  return { indexed, repaired }
+}
+
+/**
+ * Give vectors to the chunks that have none, in files that already have some.
+ *
+ * ⚠️ document_chunks has no UPDATE policy, so a chunk cannot be patched in
+ * place. Instead each file's chunks are re-inserted complete — the existing
+ * vectors and image descriptions carried over untouched (no Vision call is
+ * repeated) — and only THEN are the old rows deleted. If the insert fails,
+ * nothing has been removed.
+ */
+async function repairPartialFiles(companyId, { maxChunks }) {
+  const { data: holes } = await supabase
+    .from('document_chunks')
+    .select('knowledge_file_id')
+    .eq('company_id', companyId)
+    .is('embedding', null)
+    .limit(5000)
+  const fileIds = [...new Set((holes ?? []).map(h => h.knowledge_file_id))]
+
+  let budget = maxChunks, repaired = 0
+  for (const fileId of fileIds) {
+    if (budget <= 0) break
+    const { data: rows, error } = await supabase
+      .from('document_chunks')
+      .select('id, knowledge_file_id, company_id, chunk_index, content, chunk_type, image_path, embedding, token_estimate')
+      .eq('knowledge_file_id', fileId)
+      .order('chunk_index')
+    if (error || !rows?.length) continue
+
+    const empty = rows.filter(r => !r.embedding && r.content?.trim())
+    if (!empty.length) continue
+    budget -= empty.length
+
+    const vectors = await embedBatch(empty.map(r => r.content))
+    const filled  = new Map(empty.map((r, i) => [r.id, vectors[i] ?? null]))
+    if (![...filled.values()].some(Boolean)) continue   // still nothing; try next visit
+
+    const fresh = rows.map(r => ({
+      knowledge_file_id: r.knowledge_file_id,
+      company_id:        r.company_id,
+      chunk_index:       r.chunk_index,
+      content:           r.content,
+      chunk_type:        r.chunk_type,
+      image_path:        r.image_path ?? null,
+      embedding:         r.embedding ?? filled.get(r.id) ?? null,
+      token_estimate:    r.token_estimate,
+    }))
+    const { error: insErr } = await supabase.from('document_chunks').insert(fresh)
+    if (insErr) { console.warn('[RAG] repair insert failed:', insErr.message); continue }
+    await supabase.from('document_chunks').delete().in('id', rows.map(r => r.id))
+    repaired += 1
+  }
+  if (repaired) console.info(`[RAG] filled in missing search vectors for ${repaired} file(s)`)
+  return repaired
 }

@@ -548,6 +548,24 @@ export default function Advisor() {
         const lastRound = round === MAX_TOOL_ROUNDS
         const prefix    = parts.length ? `${parts.join('\n\n')}\n\n` : ''
 
+        // ⭐ 23 Dec 2026: three searches that found nothing, then the forced
+        // last round came back with 8 tokens, so the owner saw only "Let me pull
+        // that status document properly before I give you anything." and no
+        // answer. On the last round he is told, in the same turn as the tool
+        // results, that this is the answer — and to say what he could not find.
+        if (lastRound && round > 0) {
+          const last = convo[convo.length - 1]
+          if (last?.role === 'user' && Array.isArray(last.content)) {
+            convo[convo.length - 1] = {
+              ...last,
+              content: [...last.content, {
+                type: 'text',
+                text: 'No more lookups are available for this reply. Answer the owner now from what you already have. If a document you looked for did not come back, say so plainly in one short sentence and answer as well as you can without it.',
+              }],
+            }
+          }
+        }
+
         const leg = await streamClaudeTurn({
           model:     choice.model,
           promptKey:     'ADVISOR_SYSTEM_PROMPT',
@@ -566,6 +584,11 @@ export default function Advisor() {
         })
 
         if (leg.text.trim()) parts.push(leg.text.trim())
+        else if (lastRound && round > 0) {
+          // Still nothing after being told to answer. Never leave the owner with
+          // only the sentence he wrote before reaching for the library.
+          parts.push("I couldn't find what I was looking for in your documents just now. Ask me again, or point me to the file by name, and I'll answer from it.")
+        }
 
         // The presence of tool_use blocks is the signal, not stop_reason. They
         // agree in practice, but if the `done` event ever arrives without a
