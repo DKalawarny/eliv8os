@@ -70,39 +70,79 @@ export function enforceDirections(raw, answers = {}) {
   }
 }
 
-/** The direction they chose, or every one of them for "all", or []. */
-export function chosenDirections(dirs) {
-  if (!dirs?.chosen || !Array.isArray(dirs.offered)) return []
-  if (dirs.chosen === ALL) return dirs.offered
-  return dirs.offered.filter(d => d.key === dirs.chosen)
+/**
+ * ⭐ 22 Dec 2026, Daniel: "give a place to put what they want or option for
+ * more than one thing". `chosen` is now ALL or an ARRAY of keys (older rows
+ * hold a single key string, still read). What they type themselves lives in
+ * `answers.ownDirection`, because it IS their words: quotable, and its figures
+ * count as theirs. Only our options stay out of answers.
+ */
+export function chosenKeys(dirs) {
+  const c = dirs?.chosen
+  if (!c) return []
+  if (c === ALL) return (dirs.offered ?? []).map(d => d.key)
+  return (Array.isArray(c) ? c : [c]).filter(k => (dirs.offered ?? []).some(d => d.key === k))
 }
 
+/** The directions they chose (all of them for "all"), or []. */
+export function chosenDirections(dirs) {
+  const keys = chosenKeys(dirs)
+  return (dirs?.offered ?? []).filter(d => keys.includes(d.key))
+}
+
+const ownText = answers => String(answers?.ownDirection ?? '').trim()
+
 /** A short name for the choice, for the line above the plan. */
-export function choiceLabel(dirs) {
-  if (dirs?.chosen === ALL) return 'all of the directions'
-  return chosenDirections(dirs)[0]?.title ?? null
+export function choiceLabel(dirs, answers = {}) {
+  const picked = chosenDirections(dirs)
+  const own = ownText(answers)
+  const n = picked.length + (own ? 1 : 0)
+  if (!dirs?.chosen && !own) return null
+  if (dirs?.chosen === ALL && !own) return 'all of the directions'
+  if (n > 1) return `${n} directions`
+  if (own && !picked.length) return own.length > 60 ? `${own.slice(0, 60).replace(/\s+\S*$/, '')}…` : own
+  return picked[0]?.title ?? null
 }
 
 /**
  * The block appended to the plan prompt's USER turn. Empty when nothing was
  * chosen, so a plan without a choice is written exactly as before.
- * ⚠️ Labelled as ours, on purpose: the map prompt is told never to quote it or
- * take anything in it as a fact they gave.
+ * ⚠️ Our options are labelled as ours; their own direction is quoted as theirs.
  */
-export function directionBlock(dirs) {
+export function directionBlock(dirs, answers = {}) {
   const picked = chosenDirections(dirs)
-  if (!picked.length) return ''
+  const own = ownText(answers)
+  if (!picked.length && !own) return ''
   const line = d => `  - ${d.title}${d.from ? ` (grows from: ${d.from})` : ''}`
-  const others = dirs.chosen === ALL ? [] : dirs.offered.filter(d => d.key !== dirs.chosen)
-  return '\n\nDIRECTION THEY CHOSE (we wrote these options; the words are ours, not theirs)\n'
-    + (dirs.chosen === ALL ? 'They chose ALL of them:\n' : 'They chose:\n')
-    + picked.map(line).join('\n')
-    + (others.length ? `\nThe other directions they were shown:\n${others.map(line).join('\n')}` : '')
+  const chosenKeysList = picked.map(d => d.key)
+  const others = (dirs?.offered ?? []).filter(d => !chosenKeysList.includes(d.key))
+  const allOfThem = dirs?.chosen === ALL || (picked.length > 1 && !others.length)
+  let out = '\n\nDIRECTION THEY CHOSE (the options were written by us; the words are ours, not theirs)\n'
+  if (picked.length) {
+    out += allOfThem ? 'They chose ALL of them:\n'
+      : picked.length > 1 ? `They chose MORE THAN ONE (${picked.length}):\n` : 'They chose:\n'
+    out += picked.map(line).join('\n')
+  }
+  if (own) {
+    out += `${picked.length ? '\n' : ''}They also wrote a direction of their OWN, in their words ("ownDirection" in their answers):\n  - "${own}"`
+  }
+  if (others.length) out += `\nThe other directions they were shown:\n${others.map(line).join('\n')}`
+  return out
 }
 
-/** Choosing is a write of something already stored: no model call. */
-export function choose(dirs, key) {
+/**
+ * Choosing is a write of something already stored: no model call.
+ * `keys` is ALL, one key, or an array; unknown keys are dropped. An empty
+ * choice is allowed only when they wrote their own (`hasOwn`).
+ */
+export function choose(dirs, keys, hasOwn = false) {
   if (!dirs || !Array.isArray(dirs.offered)) return dirs
-  if (key !== ALL && !dirs.offered.some(d => d.key === key)) return dirs
-  return { ...dirs, chosen: key, chosenAt: new Date().toISOString() }
+  let chosen
+  if (keys === ALL) chosen = ALL
+  else {
+    const list = (Array.isArray(keys) ? keys : [keys]).filter(k => dirs.offered.some(d => d.key === k))
+    if (!list.length && !hasOwn) return dirs
+    chosen = list.length === dirs.offered.length ? ALL : list
+  }
+  return { ...dirs, chosen, chosenAt: new Date().toISOString() }
 }

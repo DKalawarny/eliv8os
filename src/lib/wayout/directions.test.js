@@ -83,3 +83,36 @@ describe('directionBlock and choosing', () => {
     expect(choose(d, 'z')).toBe(d)
   })
 })
+
+describe('more than one, and their own (22 Dec 2026)', () => {
+  const d = enforceDirections(raw, {})
+  it('two of three are "more than one", and the third is listed as not chosen', () => {
+    const two = choose(d, ['a', 'c'])
+    expect(two.chosen).toEqual(['a', 'c'])
+    const b = directionBlock(two)
+    expect(b).toMatch(/MORE THAN ONE \(2\)/)
+    expect(b).toMatch(/other directions they were shown:\n {2}- Back to running a shop floor/)
+    expect(choiceLabel(two)).toBe('2 directions')
+  })
+  it('picking every card is stored as all', () => {
+    expect(choose(d, ['a', 'b', 'c']).chosen).toBe(ALL)
+  })
+  it('their own direction alone is a valid choice, quoted as theirs', () => {
+    const answers = { ownDirection: 'Teach guitar on weekends' }
+    const own = choose(d, [], true)
+    expect(own.chosen).toEqual([])
+    const b = directionBlock(own, answers)
+    expect(b).toMatch(/direction of their OWN, in their words/)
+    expect(b).toMatch(/"Teach guitar on weekends"/)
+    expect(choiceLabel(own, answers)).toBe('Teach guitar on weekends')
+  })
+  it('nothing picked and nothing written changes nothing', () => {
+    expect(choose(d, [])).toBe(d)
+  })
+  it('an old single-key row still reads', () => {
+    expect(chosenDirections({ ...d, chosen: 'b' }).map(x => x.key)).toEqual(['b'])
+  })
+  it('one pick plus their own counts as two', () => {
+    expect(choiceLabel(choose(d, ['b'], true), { ownDirection: 'x' })).toBe('2 directions')
+  })
+})

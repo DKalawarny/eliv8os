@@ -604,7 +604,7 @@ export async function generateMap(answers, onProgress = () => {}, moveNotes = nu
     const said = JSON.stringify(answers, (k, v) => (k === '_carried' ? undefined : v), 2)
     // ⭐ 22 Dec 2026: the direction they chose, if they chose one. User turn
     // only, labelled as ours, never merged into answers (see directions.js).
-    const steer = directionBlock(directions)
+    const steer = directionBlock(directions, answers)
     const content = attempt === 1
       ? past + said + steer
       : `${past}${said}${steer}\n\n`

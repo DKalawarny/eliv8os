@@ -28,7 +28,7 @@ export default function PreviewDirections() {
   return (
     <>
       {picked && <p style={{ position: 'fixed', top: 8, right: 8, background: '#000', color: '#fff', padding: 8, zIndex: 9 }}>Picked: {picked}</p>}
-      <Directions dirs={SAMPLE} onPick={setPicked} onBack={() => setPicked('kept as is')} />
+      <Directions dirs={SAMPLE} onBuild={(k, own) => setPicked(`${JSON.stringify(k)}${own ? ` + own: ${own}` : ''}`)} onBack={() => setPicked('kept as is')} />
     </>
   )
 }

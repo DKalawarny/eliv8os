@@ -3795,3 +3795,16 @@ button,
   color: var(--hero-accent);
 }
 .wayout__herohook + h1.wayout__heroline { margin-top: 14px; }
+
+/* 22 Dec 2026: directions are toggles, plus their own. */
+.wayout__dir.is-on { border-color: var(--p-sky, #3b82f6); background: #f3f8ff; box-shadow: 0 3px 0 var(--p-sky, #3b82f6); }
+.wayout__dirtick { position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--p-line, var(--line));
+  display: grid; place-items: center; font-size: 14px; font-weight: 900; color: #fff; background: #fff; }
+.wayout__dir.is-on .wayout__dirtick { background: var(--p-sky, #3b82f6); border-color: var(--p-sky, #3b82f6); }
+.wayout__dir .wayout__dirtitle { padding-right: 30px; }
+.wayout__dirown { display: grid; gap: 6px; margin: 4px 0 20px; font-size: 15px; }
+.wayout__dirown span { color: var(--p-muted, var(--soft)); font-size: 14px; }
+.wayout__dirown textarea { width: 100%; box-sizing: border-box; min-height: 90px; border: 2px solid var(--p-line, var(--line)); border-radius: 16px;
+  padding: 12px 14px; font: inherit; font-size: 16px; line-height: 1.45; resize: vertical; background: #fff; }
+.wayout__dirown textarea:focus { outline: 0; border-color: var(--p-sky, #3b82f6); }
+.wayout__dirbar { display: grid; justify-items: start; gap: 8px; }

@@ -330,23 +330,35 @@ export default function Plan() {
     startDirections(s, { fresh: true, keepPlan: true })
   }
 
-  async function pickDirection(key) {
+  /**
+   * ⭐ One, several, all, and/or their own (22 Dec 2026). What they typed is
+   * an ANSWER (`ownDirection`): their words, quotable, figures theirs.
+   * Our options stay on `directions`, never in answers.
+   */
+  async function buildFromDirections(keys, own = '') {
     const s = sessionRef.current
     if (!s?.directions) return
-    const next = chooseDirection(s.directions, key)
+    const ownText = String(own ?? '').trim()
+    const next = chooseDirection(s.directions, keys, Boolean(ownText))
+    if (next === s.directions) return
+    const before = String(s.answers?.ownDirection ?? '').trim()
+    const answers = { ...(s.answers ?? {}) }
+    if (ownText) answers.ownDirection = ownText
+    else delete answers.ownDirection
     setDirErr('')
     try {
+      if (ownText !== before) await saveAnswers(s.id, answers)
       await saveDirections(s.id, next)
     } catch (err) {
       setDirErr(humanError(err.message))
       return
     }
-    patchSession({ directions: next })
+    patchSession({ directions: next, answers })
     setDirStage(null)
     setDirNoBack(false)
     // ⚠️ Through build, so a plan that was already there is KEPT in
     // map_history and "put the previous plan back" undoes this like any rebuild.
-    build({ ...s, directions: next }, s.map ? 'direction' : 'rebuild')
+    build({ ...s, answers, directions: next }, s.map ? 'direction' : 'rebuild')
   }
 
   /**
@@ -809,7 +821,8 @@ export default function Plan() {
     return (
       <Directions
         dirs={session.directions}
-        onPick={pickDirection}
+        own={session.answers?.ownDirection ?? ''}
+        onBuild={buildFromDirections}
         onBack={map && !dirNoBack ? () => setDirStage(null) : null}
         busy={building}
         err={dirErr}
@@ -1002,7 +1015,7 @@ export default function Plan() {
       onOpenPath={past ? null : () => navigate(`${WAYOUT_BASE}/path`)}
       pathState={session?.path_state ?? null}
       onRegenerate={!past && import.meta.env.DEV ? regenerateNow : null}
-      directionLabel={choiceLabel(session?.directions)}
+      directionLabel={choiceLabel(session?.directions, session?.answers)}
       onDirections={past || (session?.chapter ?? 1) > 1 ? null : openDirections}
       onMove={past ? null : setMoveDone}
       onInsist={past ? null : insist}
@@ -1348,7 +1361,7 @@ export function Map({
                 the offer too: that is the friend who asked for it. */}
             {onDirections && (
               <p className="wayout__p2dir">
-                {directionLabel && <>Built around {directionLabel === 'all of the directions' ? '' : 'this direction: '}<b>{directionLabel}</b>. </>}
+                {directionLabel && <>Built around {/^(all of the|\d+) directions$/.test(directionLabel) ? '' : 'this direction: '}<b>{directionLabel}</b>. </>}
                 <button type="button" className="wayout__p2link" onClick={onDirections} disabled={rebuilding || locked}>
                   {directionLabel ? 'Choose a different direction' : 'See other directions your plan could take'}
                 </button>

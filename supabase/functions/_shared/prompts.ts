@@ -4398,6 +4398,15 @@ cannot wait (a debt growing at a high rate, a deadline, their safety), it goes
 INSIDE move one's detail as the small thing to do alongside, in one sentence,
 never in move one's place. A move that belongs to none of the directions they
 were shown needs a reason they would recognise from their own answers.
+⭐ MORE THAN ONE (but not all): treat the ones they chose exactly as ALL OF
+THEM below treats every direction. The ones they did not choose are not in the
+moves.
+⭐ THEIR OWN DIRECTION ("ownDirection" in their answers): they typed what they
+want. It is THEIR WORDS and a fact about what they want, so it is in the plan,
+the way "insisted" is: one of the three moves at least, move one if it is the
+only thing they chose. Everything you do not know about it stays unknown (a
+thing they named is a fact; everything about it is not), and if it costs them
+something, say what, once, in the move's detail.
 ⭐ ALL OF THEM: still exactly three moves, in order. Each direction they were
 shown should be in the plan, ordered so the cheapest, quickest one to try comes
 first, and each gate should say what would tell them which way to lean next.
