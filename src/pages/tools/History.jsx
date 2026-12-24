@@ -106,7 +106,7 @@ export default function History() {
         )}
 
         {rows.length > 0 && (
-          <section className="bg-white border border-ink-100 rounded-xl shadow-sm">
+          <section className="bg-white border border-ink-100 rounded-xl shadow-sm overflow-hidden min-w-0">
             <div className="flex items-center justify-between px-5 pt-4 pb-2 gap-4 flex-wrap">
               <h2 className="text-sm font-bold text-ink-900">Profit and loss</h2>
               <div className="flex rounded-lg border border-ink-200 overflow-hidden text-xs font-semibold">
@@ -174,7 +174,7 @@ export default function History() {
 
         {jobs.length > 0 && (
           <section className="grid lg:grid-cols-2 gap-6">
-            <div className="bg-white border border-ink-100 rounded-xl shadow-sm">
+            <div className="bg-white border border-ink-100 rounded-xl shadow-sm overflow-hidden min-w-0">
               <h2 className="px-5 pt-4 pb-2 text-sm font-bold text-ink-900">Pricing by year</h2>
               <table className="w-full text-sm">
                 <thead>
@@ -199,27 +199,35 @@ export default function History() {
               <p className="px-5 py-3 text-xs text-ink-500">The middle job is the one in the middle when every job is lined up by price, so one big contract does not pull it up.</p>
             </div>
 
-            <div className="bg-white border border-ink-100 rounded-xl shadow-sm">
+            <div className="bg-white border border-ink-100 rounded-xl shadow-sm overflow-hidden min-w-0">
               <h2 className="px-5 pt-4 pb-2 text-sm font-bold text-ink-900">Customers</h2>
-              <table className="w-full text-sm">
+              {/* ⚠️ table-fixed: a long customer name truncates instead of
+                  pushing the money columns out past the card (23 Dec). */}
+              <table className="w-full text-sm table-fixed">
+                <colgroup>
+                  <col />
+                  <col className="w-12" />
+                  <col className="w-24" />
+                  <col className="w-28" />
+                </colgroup>
                 <thead>
                   <tr className="text-left text-[11px] uppercase tracking-wide text-ink-500 border-b border-ink-100">
-                    <th className="px-5 py-2 font-semibold">Customer</th>
-                    <th className="px-3 py-2 font-semibold text-right">Jobs</th>
-                    <th className="px-3 py-2 font-semibold text-right">Average</th>
-                    <th className="px-5 py-2 font-semibold text-right">All time</th>
+                    <th className="pl-5 pr-2 py-2 font-semibold">Customer</th>
+                    <th className="px-2 py-2 font-semibold text-right">Jobs</th>
+                    <th className="px-2 py-2 font-semibold text-right">Average</th>
+                    <th className="pl-2 pr-5 py-2 font-semibold text-right">All time</th>
                   </tr>
                 </thead>
                 <tbody>
                   {summary.customers.slice(0, allCustomers ? undefined : 12).map(c => (
                     <tr key={c.customer} className="border-b border-ink-50 hover:bg-ink-50 cursor-pointer" onClick={() => { setQ(c.customer); setYear('all'); setShown(100) }}>
-                      <td className="px-5 py-2 text-ink-900">
-                        <div className="font-semibold truncate max-w-[14rem]">{c.customer}</div>
+                      <td className="pl-5 pr-2 py-2 text-ink-900 min-w-0">
+                        <div className="font-semibold truncate" title={c.customer}>{c.customer}</div>
                         <div className="text-[11px] text-ink-500">{String(c.first).slice(0, 4)}{String(c.last).slice(0, 4) !== String(c.first).slice(0, 4) ? `–${String(c.last).slice(0, 4)}` : ''}</div>
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">{c.count}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{money(c.average)}</td>
-                      <td className="px-5 py-2 text-right tabular-nums font-semibold">{money(c.total)}</td>
+                      <td className="px-2 py-2 text-right tabular-nums">{c.count}</td>
+                      <td className="px-2 py-2 text-right tabular-nums">{money(c.average)}</td>
+                      <td className="pl-2 pr-5 py-2 text-right tabular-nums font-semibold">{money(c.total)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -234,7 +242,7 @@ export default function History() {
         )}
 
         {jobs.length > 0 && (
-          <section className="bg-white border border-ink-100 rounded-xl shadow-sm">
+          <section className="bg-white border border-ink-100 rounded-xl shadow-sm overflow-hidden min-w-0">
             <div className="px-5 pt-4 pb-3 flex items-center gap-3 flex-wrap">
               <h2 className="text-sm font-bold text-ink-900 mr-auto">Every job</h2>
               <input value={q} onChange={e => { setQ(e.target.value); setShown(100) }} placeholder="Search customer or work"
