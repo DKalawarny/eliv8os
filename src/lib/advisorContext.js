@@ -1,3 +1,4 @@
+import { loadHistory, historyForSolomon } from './companyHistory'
 import { supabase } from './supabase'
 import { detectStage } from './stageEngine'
 import {
@@ -131,6 +132,10 @@ const STATUS_RANK = {
 export async function buildAdvisorContext(companyId, { userId, query } = {}) {
   // Kick off chat history search in parallel with everything else.
   // Returns [] if: no query, no OpenAI key, no past chats, or RPC fails.
+  // ⭐ 23 Dec 2026: the whole QuickBooks history (migration 117), when pulled.
+  const historyPromise = loadHistory(companyId)
+    .then(d => historyForSolomon(d, query))
+    .catch(() => null)
   const chatHistoryPromise = (query && userId)
     ? searchChatHistory(companyId, userId, query, { limit: 4, threshold: 0.35 })
     : Promise.resolve([])
@@ -584,6 +589,9 @@ export async function buildAdvisorContext(companyId, { userId, query } = {}) {
     // them having to re-enter it each time.
     // How old the books are. Null when nothing has ever been synced.
     financials_freshness: financialsFreshness,
+    // Every year of the P&L, the last twelve months, job pricing by year and
+    // by customer, and the jobs matching this question. Null until pulled.
+    company_history: await historyPromise,
     credit_facilities: bp.financial_settings ? {
       overdraft_limit:    bp.financial_settings.overdraft_limit  ?? null,
       overdraft_drawn:    bp.financial_settings.overdraft_used   ?? null,

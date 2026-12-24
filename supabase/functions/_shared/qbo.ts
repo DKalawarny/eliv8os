@@ -31,12 +31,12 @@ export const QBO_SCOPE = 'com.intuit.quickbooks.accounting'
  * header. Every error we raise carries it, so it lands in the function logs
  * and in integrations.last_sync_error, ready to quote in a support ticket.
  */
-function tid(res: Response): string {
+export function tid(res: Response): string {
   const t = res.headers.get('intuit_tid')
   return t ? ` (intuit_tid ${t})` : ''
 }
 
-function apiBase(): string {
+export function apiBase(): string {
   const env = (Deno.env.get('QBO_ENVIRONMENT') || 'sandbox').toLowerCase()
   return env === 'production'
     ? 'https://quickbooks.api.intuit.com'

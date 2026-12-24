@@ -164,6 +164,7 @@ In `supabase/functions/`. Deploy with `supabase functions deploy <name>`.
 | `qbo-oauth-{start,callback}` | JWT | QuickBooks OAuth |
 | `qbo-sync` | JWT | QuickBooks data pull |
 | `qbo-disconnect` | JWT | Revokes at Intuit + marks disconnected (browser cannot write `integrations`) |
+| `qbo-history` | JWT | Whole history: P&L by year + last 36 months → `financial_history`, every invoice/sales receipt → `qbo_jobs` (migration 117). Page `/tools/history`; Solomon gets `company_history` |
 
 Secrets are set via `supabase secrets set` — **never paste secret values into
 chat**; use a separate terminal tab and verify with `supabase secrets list`

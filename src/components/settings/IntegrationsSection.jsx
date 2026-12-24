@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import {
   startOAuthFlow,
@@ -227,6 +227,12 @@ export default function IntegrationsSection() {
                   >
                     {syncing ? 'Syncing…' : 'Sync now'}
                   </button>
+                  <Link
+                    to="/tools/history"
+                    className="px-3.5 py-1.5 rounded-lg border border-gray-300 hover:bg-gray-100 text-sm text-gray-700 font-medium transition-colors"
+                  >
+                    Company history
+                  </Link>
                   <button
                     type="button"
                     onClick={handleDisconnect}

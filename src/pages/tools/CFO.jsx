@@ -423,6 +423,12 @@ export default function CFO() {
             </h1>
           </div>
           <div className="flex items-center gap-3">
+            <Link
+              to="/tools/history"
+              className="px-4 py-2 rounded-lg text-sm font-semibold border border-ink-200 bg-white text-ink-700 hover:bg-ink-50 transition-colors"
+            >
+              Company history
+            </Link>
             {allDocs.length > 1 && (
               <select
                 className="text-xs font-medium rounded-lg px-3 py-2 border border-ink-200 bg-white text-ink-700 focus:outline-none focus:ring-1 focus:ring-brand-500"

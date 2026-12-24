@@ -131,6 +131,7 @@ const OfferBuilder       = lazy(() => import('./pages/tools/OfferBuilder'))
 const CashFlow           = lazy(() => import('./pages/tools/CashFlow'))
 const Safety             = lazy(() => import('./pages/tools/Safety'))
 const CFO                = lazy(() => import('./pages/tools/CFO'))
+const History            = lazy(() => import('./pages/tools/History'))
 const OrgChart           = lazy(() => import('./pages/tools/OrgChart'))
 const Rocks              = lazy(() => import('./pages/tools/Rocks'))
 const Newsletter         = lazy(() => import('./pages/tools/Newsletter'))
@@ -577,6 +578,7 @@ export default function App() {
             <Route path="/tools/cash-flow"      element={<CashFlow />} />
             <Route path="/tools/safety"         element={<Safety />} />
             <Route path="/tools/cfo"            element={<RequireRole allow={['owner', 'admin', 'cfo']}><CFO /></RequireRole>} />
+            <Route path="/tools/history"        element={<RequireRole allow={['owner', 'admin', 'cfo']}><History /></RequireRole>} />
             <Route path="/tools/org-chart"      element={<OrgChart />} />
             <Route path="/tools/rocks"          element={<Rocks />} />
             <Route path="/tools/newsletter"     element={<Newsletter />} />
