@@ -126,7 +126,7 @@ export default function History() {
                     <th className="px-3 py-2 font-semibold text-right">Income</th>
                     <th className="px-3 py-2 font-semibold text-right">Job costs</th>
                     <th className="px-3 py-2 font-semibold text-right">Expenses</th>
-                    <th className="px-3 py-2 font-semibold text-right" title="Other income and other expenses, below the line in QuickBooks">Other</th>
+                    <th className="px-3 py-2 font-semibold text-right" title="Other income and other expenses, below the line in QuickBooks">Other income</th>
                     <th className="px-3 py-2 font-semibold text-right">Profit</th>
                     <th className="px-5 py-2 font-semibold text-right">Margin</th>
                   </tr>
@@ -168,35 +168,59 @@ export default function History() {
                 </tbody>
               </table>
             </div>
-            <p className="px-5 py-3 text-xs text-ink-500">Tap a {view === 'years' ? 'year' : 'month'} to see every account line. Job costs are QuickBooks' cost of goods sold. Other is other income less other expenses, so each row adds up to its profit.</p>
+            <p className="px-5 py-3 text-xs text-ink-500 border-t border-ink-100">Tap a {view === 'years' ? 'year' : 'month'} to see every account line behind it.
+              <span className="block mt-1.5"><strong className="text-ink-700">Profit</strong> is QuickBooks' net income: income, minus job costs, minus every expense (wages, payroll and casual labour included), plus other income. Each row adds up to it.</span>
+              <span className="block mt-1"><strong className="text-ink-700">Job costs</strong> are what QuickBooks files as cost of goods sold. <strong className="text-ink-700">Other income</strong> is money in that is not from jobs, such as a rental or reimbursement, less any other expenses.</span>
+              <span className="block mt-1">What is not taken off: pay you take as draws or dividends rather than through payroll, and corporate income tax unless your bookkeeper records it during the year.</span></p>
           </section>
         )}
 
         {jobs.length > 0 && (
-          <section className="grid lg:grid-cols-2 gap-6">
+          <section className="space-y-6">
+            {/* ⭐ 23 Dec: the owner read the first version ("Jobs, Average,
+                Middle job") and could not tell what the numbers were. Every
+                column now says what it counts, in words, under the table. */}
             <div className="bg-white border border-ink-100 rounded-xl shadow-sm overflow-hidden min-w-0">
-              <h2 className="px-5 pt-4 pb-2 text-sm font-bold text-ink-900">Pricing by year</h2>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wide text-ink-500 border-b border-ink-100">
-                    <th className="px-5 py-2 font-semibold">Year</th>
-                    <th className="px-3 py-2 font-semibold text-right">Jobs</th>
-                    <th className="px-3 py-2 font-semibold text-right">Average</th>
-                    <th className="px-5 py-2 font-semibold text-right">Middle job</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[...summary.years].reverse().map(y => (
-                    <tr key={y.year} className="border-b border-ink-50">
-                      <td className="px-5 py-2 font-semibold text-ink-900">{y.year}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{y.count}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{money(y.average)}</td>
-                      <td className="px-5 py-2 text-right tabular-nums">{money(y.median)}</td>
+              <div className="px-5 pt-4 pb-2">
+                <h2 className="text-sm font-bold text-ink-900">What your jobs paid, year by year</h2>
+                <p className="text-xs text-ink-500 mt-1">
+                  Every invoice and sales receipt in QuickBooks counts as one job, so a monthly invoice to a regular client counts once a month.
+                  Prices include tax where the invoice charged it. Tap a year to see its jobs below.
+                </p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-[11px] uppercase tracking-wide text-ink-500 border-b border-ink-100">
+                      <th className="px-5 py-2 font-semibold">Year</th>
+                      <th className="px-3 py-2 font-semibold text-right">Jobs billed</th>
+                      <th className="px-3 py-2 font-semibold text-right">Total billed</th>
+                      <th className="px-3 py-2 font-semibold text-right">Typical job</th>
+                      <th className="px-3 py-2 font-semibold text-right">Average job</th>
+                      <th className="px-5 py-2 font-semibold text-right">Smallest to biggest</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="px-5 py-3 text-xs text-ink-500">The middle job is the one in the middle when every job is lined up by price, so one big contract does not pull it up.</p>
+                  </thead>
+                  <tbody>
+                    {[...summary.years].reverse().map(y => (
+                      <tr key={y.year} onClick={() => { setYear(y.year); setQ(''); setShown(100); document.getElementById('every-job')?.scrollIntoView({ behavior: 'smooth' }) }}
+                        className="border-b border-ink-50 hover:bg-ink-50 cursor-pointer">
+                        <td className="px-5 py-2.5 font-semibold text-ink-900">{y.year}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums">{y.count}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums">{money(y.total)}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums font-semibold">{money(y.median)}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums">{money(y.average)}</td>
+                        <td className="px-5 py-2.5 text-right tabular-nums text-ink-600 whitespace-nowrap">{money(y.smallest)} to {money(y.largest)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <dl className="px-5 py-4 grid sm:grid-cols-2 gap-x-8 gap-y-2 text-xs text-ink-600 border-t border-ink-100">
+                <div><dt className="inline font-semibold text-ink-800">Jobs billed: </dt><dd className="inline">how many invoices and sales receipts went out that year.</dd></div>
+                <div><dt className="inline font-semibold text-ink-800">Total billed: </dt><dd className="inline">all of them added together.</dd></div>
+                <div><dt className="inline font-semibold text-ink-800">Typical job: </dt><dd className="inline">half your jobs that year were priced below this and half above. It is the best picture of a normal job.</dd></div>
+                <div><dt className="inline font-semibold text-ink-800">Average job: </dt><dd className="inline">total billed divided by jobs billed. When it is far above the typical job, a few big jobs brought in a large share of the year.</dd></div>
+              </dl>
             </div>
 
             <div className="bg-white border border-ink-100 rounded-xl shadow-sm overflow-hidden min-w-0">
@@ -242,7 +266,7 @@ export default function History() {
         )}
 
         {jobs.length > 0 && (
-          <section className="bg-white border border-ink-100 rounded-xl shadow-sm overflow-hidden min-w-0">
+          <section id="every-job" className="bg-white border border-ink-100 rounded-xl shadow-sm overflow-hidden min-w-0 scroll-mt-4">
             <div className="px-5 pt-4 pb-3 flex items-center gap-3 flex-wrap">
               <h2 className="text-sm font-bold text-ink-900 mr-auto">Every job</h2>
               <input value={q} onChange={e => { setQ(e.target.value); setShown(100) }} placeholder="Search customer or work"

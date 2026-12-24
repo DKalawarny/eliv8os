@@ -97,7 +97,7 @@ export function summariseJobs(jobs) {
     if (j.txn_date < e.first) e.first = j.txn_date
     if (j.txn_date > e.last) e.last = j.txn_date
   }
-  const stat = ts => ({ count: ts.length, total: ts.reduce((a, b) => a + b, 0), average: ts.length ? ts.reduce((a, b) => a + b, 0) / ts.length : 0, median: median(ts) })
+  const stat = ts => ({ count: ts.length, total: ts.reduce((a, b) => a + b, 0), average: ts.length ? ts.reduce((a, b) => a + b, 0) / ts.length : 0, median: median(ts), smallest: ts.length ? Math.min(...ts) : 0, largest: ts.length ? Math.max(...ts) : 0 })
   return {
     years: [...byYear.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([year, ts]) => ({ year, ...stat(ts) })),
     customers: [...byCustomer.values()].map(e => ({ customer: e.customer, first: e.first, last: e.last, ...stat(e.totals) }))
@@ -132,7 +132,7 @@ export function historyForSolomon(data, query = '') {
   return {
     source: 'QuickBooks',
     pulled_on: syncedAt ? syncedAt.slice(0, 10) : null,
-    note: `Read straight from QuickBooks. "job_costs" is cost of goods sold; profit is QuickBooks net income and includes other income and other expenses. A label ending "(to <date>)" is a partial period. Job prices are invoice and sales receipt totals, tax included where QuickBooks included it.`,
+    note: `Read straight from QuickBooks. "job_costs" is cost of goods sold; profit is QuickBooks net income: every expense including wages, payroll and casual labour is already taken off, and other income (for example a rental or reimbursement, listed in the lines) is added. It does not take off owner draws or dividends, or corporate income tax unless the books record it. A label ending "(to <date>)" is a partial period. Job prices are invoice and sales receipt totals, tax included where QuickBooks included it.`,
     years: years.map(y => ({ year: y.label, income: r0(y.income), job_costs: r0(y.cogs), expenses: r0(y.expenses), other_income_less_other_expenses: r0(y.net_income - (y.income - y.cogs - y.expenses)), profit: r0(y.net_income) })),
     last_12_months: months.slice(-12).map(m => ({ month: m.label, income: r0(m.income), profit: r0(m.net_income) })),
     jobs_by_year: s.years.map(y => ({ year: y.year, jobs: y.count, average: r0(y.average), middle_job: r0(y.median), total: r0(y.total) })),
